@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Panou de birou</title>
+<style>
+@font-face{font-family:Outfit;src:url(fonts/Outfit-latinext.woff2) format('woff2');font-weight:100 800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Outfit;src:url(fonts/Outfit-latin.woff2) format('woff2');font-weight:100 800;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--bg:#e4ebe7;--ink:#12332b;--soft:#4b655d;--line:#b9c8c1;--band:#174a3d;--bandink:#f0f6f3;--bandsoft:#b4cfc5;--mark:#d8482b}
+html.noapte{--bg:#0d1815;--ink:#dce8e3;--soft:#8fa69d;--line:#2a3d37;--band:#16332b;--bandink:#dce8e3;--bandsoft:#91ada3;--mark:#f0785c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 20px Outfit,sans-serif;display:flex}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;outline:0}
+#st{width:58%;display:flex;flex-direction:column}
+#buc{flex:1;padding:4vh 40px 0;display:flex;flex-direction:column;justify-content:center}
+.oras{font-size:24px;font-weight:500}
+.ora{font-weight:600;line-height:1;white-space:nowrap}
+.ora i{font-style:normal;display:inline-block;width:.62em;text-align:center}
+.ora b{font-weight:600;display:inline-block;width:.3em;text-align:center}
+#o1{font-size:200px;margin:1vh 0 1vh -8px}
+#d1{font-size:34px;font-weight:500}
+#v1{margin-top:3vh;display:flex;align-items:center}
+#t1{font-size:54px;font-weight:600;margin-right:20px}
+#zile{margin-left:auto;display:flex}
+#zile div{margin-left:26px;text-align:center;color:var(--soft);font-size:18px}
+#zile strong{display:block;color:var(--ink);font-size:22px;font-weight:600}
+.soft{color:var(--soft)}
+#dal{background:var(--band);color:var(--bandink);margin-top:4vh;padding:3.2vh 40px;display:flex;align-items:center}
+#o2{font-size:92px;margin-right:34px}
+#dal .soft{color:var(--bandsoft)}
+#t2{margin-left:auto;text-align:right;font-size:38px;font-weight:600}
+#t2 span{display:block;font-size:18px;font-weight:400;color:var(--bandsoft)}
+#dr{width:42%;border-left:1px solid var(--line);display:flex;flex-direction:column;padding:4vh 34px 2vh}
+#cap{display:flex;align-items:center;margin-bottom:1vh}
+#luna{font-size:26px;font-weight:600;flex:1}
+#cap button{width:52px;height:48px;font-size:30px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+th{font-size:16px;font-weight:500;color:var(--soft);height:4vh}
+td{height:5.2vh;font-size:20px}
+td.w{color:var(--soft)}
+td.azi span{display:inline-block;min-width:40px;line-height:34px;background:var(--mark);color:#fff;font-weight:600;border-radius:17px}
+html.noapte td.azi span{color:#0d1815}
+#lista{flex:1;min-height:0;border-top:1px solid var(--line);margin-top:2vh;padding-top:2vh;display:flex;flex-direction:column}
+#lista h2{font-size:26px;font-weight:600}
+#f{display:flex;border-bottom:2px solid var(--ink);margin-top:.5vh}
+#f input{flex:1;min-width:0;height:50px}
+#f input::-moz-placeholder{color:var(--soft);opacity:1}
+#f input::placeholder{color:var(--soft);opacity:1}
+#f button{padding:0 6px 0 16px;font-weight:600}
+ul{list-style:none;flex:1;overflow-y:auto}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li .t{flex:1;min-width:0;min-height:50px;padding:10px 0;text-align:left;display:flex;align-items:center;word-break:break-word}
+li .c{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;margin-right:14px}
+li.ok .c{background:var(--ink)}
+li.ok .t{color:var(--soft);text-decoration:line-through}
+li .x{width:50px;height:50px;font-size:26px;color:var(--soft)}
+#gol{color:var(--soft);padding:14px 0}
+</style>
+</head>
+<body>
+<div id="st">
+ <section id="buc">
+  <div class="oras">București</div>
+  <div class="ora" id="o1"></div>
+  <div id="d1"></div>
+  <div id="v1"><div id="t1"></div><div id="c1" class="soft">Se încarcă vremea</div><div id="zile"></div></div>
+ </section>
+ <section id="dal">
+  <div class="ora" id="o2"></div>
+  <div><div class="oras">Dallas</div><div id="d2" class="soft"></div><div id="p2"></div></div>
+  <div id="t2"></div>
+ </section>
+</div>
+<div id="dr">
+ <section>
+  <div id="cap"><div id="luna"></div><button id="inap" aria-label="Luna trecută">‹</button><button id="inai" aria-label="Luna viitoare">›</button></div>
+  <table><thead><tr><th>Lu</th><th>Ma</th><th>Mi</th><th>Jo</th><th>Vi</th><th>Sâ</th><th>Du</th></tr></thead><tbody id="cal"></tbody></table>
+ </section>
+ <section id="lista">
+  <h2>De făcut</h2>
+  <form id="f"><input id="nou" maxlength="120" autocomplete="off" placeholder="Scrie ceva de făcut"><button>Adaugă</button></form>
+  <ul id="ul"></ul>
+ </section>
+</div>
+<script>
+var BUILD = '202701011645';
+function $(i){return document.getElementById(i);}
+var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
+var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+var H=3600000;
+/* Orele se calculează din UTC, ca să nu depindă de datele vechi de fus orar din Android 4.4 */
+function dumin(an,luna,n){ // a n-a duminică; n=0 = ultima
+  var d;if(n){d=new Date(Date.UTC(an,luna,1));return 1+(7-d.getUTCDay())%7+(n-1)*7;}
+  d=new Date(Date.UTC(an,luna+1,0));return d.getUTCDate()-d.getUTCDay();}
+function buc(ms){var a=new Date(ms).getUTCFullYear();
+  var v=ms>=Date.UTC(a,2,dumin(a,2,0),1)&&ms<Date.UTC(a,9,dumin(a,9,0),1);return new Date(ms+(v?3:2)*H);}
+function dal(ms){var a=new Date(ms).getUTCFullYear();
+  var v=ms>=Date.UTC(a,2,dumin(a,2,2),8)&&ms<Date.UTC(a,10,dumin(a,10,1),7);return new Date(ms-(v?5:6)*H);}
+function p(n){return n<10?'0'+n:''+n;}
+function ceas(d){var h=p(d.getUTCHours()),m=p(d.getUTCMinutes());return '<i>'+h[0]+'</i><i>'+h[1]+'</i><b>:</b><i>'+m[0]+'</i><i>'+m[1]+'</i>';}
+function data(d){return ZI[d.getUTCDay()]+', '+d.getUTCDate()+' '+LU[d.getUTCMonth()];}
+function mare(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+var vechi='',ziua='',dep=0;
+function tic(){
+  var ms=Date.now(),b=buc(ms),d=dal(ms),k=ceas(b);
+  if(k!==vechi){vechi=k;$('o1').innerHTML=k;$('o2').innerHTML=ceas(d);
+    $('d1').textContent=mare(data(b))+' '+b.getUTCFullYear();$('d2').textContent=mare(data(d));
+    var z=d.getUTCDay(),h=d.getUTCHours();
+    $('p2').textContent=(z===0||z===6)?'Weekend':h<9?'Programul începe la 9:00':h<17?'În program până la 17:00':'Program încheiat';
+    var hb=b.getUTCHours();document.documentElement.className=(hb>=19||hb<7)?'noapte':'';
+    if(ziua!==data(b)){ziua=data(b);dep=0;cal();}}
+  setTimeout(tic,1000-Date.now()%1000+5);
+}
+function cal(){
+  var b=buc(Date.now()),l=new Date(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+dep,1));
+  var gol=(l.getUTCDay()+6)%7,n=new Date(Date.UTC(l.getUTCFullYear(),l.getUTCMonth()+1,0)).getUTCDate(),h='',i,z;
+  for(i=0;i<42;i++){if(i%7===0)h+='<tr>';z=i-gol+1;
+    h+='<td class="'+(i%7>4?'w':'')+(dep===0&&z===b.getUTCDate()?' azi':'')+'"><span>'+(z>0&&z<=n?z:'')+'</span></td>';if(i%7===6)h+='</tr>';}
+  $('cal').innerHTML=h;$('luna').textContent=mare(LU[l.getUTCMonth()])+' '+l.getUTCFullYear();
+}
+$('inap').onclick=function(){dep--;cal();};$('inai').onclick=function(){dep++;cal();};$('luna').onclick=function(){dep=0;cal();};
+/* Lista rămâne doar pe tabletă */
+var L=[];try{L=JSON.parse(localStorage.getItem('defacut'))||[];}catch(e){}
+function scrie(){try{localStorage.setItem('defacut',JSON.stringify(L));}catch(e){}arata();}
+function arata(){var u=$('ul');u.innerHTML='';
+  if(!L.length){u.innerHTML='<li id="gol">Nimic pe listă.</li>';return;}
+  L.forEach(function(o,i){var li=document.createElement('li'),t=document.createElement('button'),c=document.createElement('span'),x=document.createElement('button');
+    if(o.ok)li.className='ok';t.className='t';c.className='c';x.className='x';x.textContent='×';x.setAttribute('aria-label','Șterge');
+    t.appendChild(c);t.appendChild(document.createTextNode(o.t));
+    t.onclick=function(){o.ok=!o.ok;scrie();};x.onclick=function(){L.splice(i,1);scrie();};
+    li.appendChild(t);li.appendChild(x);u.appendChild(li);});}
+$('f').onsubmit=function(e){e.preventDefault();var v=$('nou').value.trim();if(v){L.unshift({t:v,ok:false});$('nou').value='';scrie();}};
+function cer(c){return c===0?'Senin':c<3?'Parțial noros':c===3?'Înnorat':c<50?'Ceață':c<60?'Burniță':c<70?'Ploaie':c<80?'Ninsoare':c<83?'Averse':c<90?'Averse de ninsoare':'Furtună';}
+function gr(x){return String(Math.round(x)).replace('-0','0').replace('-','−')+'°';}
+var ultima=0;
+function vreme(){var x=new XMLHttpRequest();
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=44.43,32.78&longitude=26.10,-96.80&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=Europe%2FBucharest,America%2FChicago');
+  x.timeout=20000;
+  x.onload=function(){try{var r=JSON.parse(x.responseText),a=r[0],d=r[1],h='',i,z;
+    $('t1').textContent=gr(a.current.temperature_2m);$('c1').textContent=cer(a.current.weather_code);
+    $('t2').innerHTML=gr(d.current.temperature_2m)+'<span>'+cer(d.current.weather_code)+'</span>';
+    for(i=1;i<4;i++){z=new Date(a.daily.time[i]+'T00:00:00Z').getUTCDay();
+      h+='<div>'+ZS[z]+'<strong>'+gr(a.daily.temperature_2m_max[i])+'</strong>'+gr(a.daily.temperature_2m_min[i])+'</div>';}
+    $('zile').innerHTML=h;ultima=Date.now();}catch(e){rau();}};
+  x.onerror=x.ontimeout=rau;x.send();}
+function rau(){if(Date.now()-ultima>3*H){$('t1').textContent='';$('t2').textContent='';$('zile').innerHTML='';$('c1').textContent='Vremea nu e disponibilă. Verifică Wi-Fi-ul.';}setTimeout(vreme,60000);}
+function nou(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
+  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!$('nou').value)location.reload(true);};x.send();}
+tic();arata();vreme();setInterval(vreme,15*60000);setInterval(nou,10*60000);
+</script>
+</body>
+</html>
