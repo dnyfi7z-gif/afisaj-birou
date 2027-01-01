@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011752';
+var BUILD = '202701011757';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -152,7 +152,7 @@ function pune(){clearTimeout(pTimp);if(!rand.length)return;
     im.onload=function(){var e=F[n].style,lat=Math.round(im.width*innerHeight/im.height),d=lat-innerWidth;if(d<20){d=0;lat=innerWidth;}
       /* poza mai lata decat ecranul aluneca incet, ca sa se vada toata; sensul alterneaza */
       sens=!sens;e.width=lat+'px';e.backgroundImage='url('+url+')';e.transform='translate3d('+(sens?0:-d)+'px,0,0)';MP={e:e,d:d,s:sens,t:Date.now(),x:-1};F[n].className='foto on';F[strat].className='foto';if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};im.src=url;};
-  pTimp=setTimeout(pune,120000);}
+  pTimp=setTimeout(pune,240000);}
 function scrieP(buf,gata){var t=db.transaction('poze','readwrite');t.objectStore('poze').add(buf);t.oncomplete=t.onerror=t.onabort=function(){gata();};}
 function b64(s){var b=atob(s),n=b.length,a=new Uint8Array(n);while(n--)a[n]=b.charCodeAt(n);return a.buffer;}
 /* Poza intreaga peste o dublura estompata a ei; estomparea = micsorare puternica, apoi marire */
@@ -236,7 +236,7 @@ function dLuna(t){var c=X.lc,s=.5+.5*Math.sin(t*1.1);c.clearRect(0,0,200,200);di
 var t00=Date.now(),urm=Date.now(),inUrma=0,pasA=80;
 var DP=document.querySelector('#ora s'),dpv='';
 function deseneaza(){var n=Date.now(),t=(n-t00)/1000,x,o;
-  if(MP&&MP.d){x=Math.round(MP.d*Math.min(1,(n-MP.t)/121000)*100)/100;if(x!==MP.x){MP.x=x;MP.e.transform='translate3d('+(MP.s?-x:x-MP.d)+'px,0,0) rotate(.01deg)';}}
+  if(MP&&MP.d){x=Math.round(MP.d*Math.min(1,(n-MP.t)/241000)*100)/100;if(x!==MP.x){MP.x=x;MP.e.transform='translate3d('+(MP.s?-x:x-MP.d)+'px,0,0) rotate(.01deg)';}}
   o=(.78+.22*Math.cos(t*3.1416)).toFixed(1);if(o!==dpv){dpv=o;DP.style.opacity=o;}
 inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
   dSoare(t);dVreme(t);dUv(t);dPres(t);dAer(t);dPolen(t);dLuna(t);urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
