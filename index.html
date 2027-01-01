@@ -27,6 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 #ora u{text-decoration:none;position:absolute;left:0;right:0;top:0}
 #ora u.vine{animation:vine .4s cubic-bezier(.2,.8,.3,1) both}#ora u.pleaca{animation:pleaca .35s ease-in both}
 @keyframes vine{from{transform:translateY(45%);opacity:0}}@keyframes pleaca{to{transform:translateY(-45%);opacity:0}}
+#tmp{position:absolute;left:0;right:0;top:172px;font-size:64px;line-height:72px;opacity:0;transition:opacity .5s}.rep #tmp{opacity:1;transition:opacity .8s .3s}
 #ora s{text-decoration:none;display:inline-block;width:.3em;vertical-align:top}
 #ore{display:inline-block;position:relative;left:-57px}#sec{position:absolute;left:100%;bottom:22px;margin-left:16px;font-size:80px;line-height:80px;width:1.24em;white-space:nowrap;text-align:left}
 #soare,#luna{display:flex;align-items:center;width:390px}#luna{justify-content:flex-end;text-align:right}
@@ -36,15 +37,17 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 #jos>div,#mij{display:flex;align-items:center}#jos canvas,#mij canvas{width:88px;height:88px;margin-right:10px;flex:none}#jos b{font-size:25px}
 #cmd{display:none;position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:rgba(10,18,15,.97);text-shadow:none}
 #cmd.on{display:block}
-#loc{position:absolute;left:28px;bottom:214px;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+#loc{position:absolute;left:28px;bottom:214px;white-space:nowrap;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
 #sun{position:absolute;left:28px;right:28px;bottom:112px;display:flex;justify-content:space-between}
 #sun button{width:88px;height:88px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
 #sun svg{display:block;margin:0 auto 4px;width:60px;height:60px;padding:13px;border-radius:50%;background:rgba(0,0,0,.32);fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #sun button.on svg{stroke:#14211d}
-/* repaus: raman doar poza si ceasul; ce e ascuns nu se poate apasa din greseala */
-#sus,#jos,#sun,#rad,#lb{transition:opacity .5s}
+/* repaus: raman doar poza, ceasul si locul pozei; ce e ascuns nu se poate apasa din greseala */
+#sus,#jos,#sun,#rad{transition:opacity .5s}
 #ora{transition:transform .8s ease}.rep #ora{transform:translateY(-200px)}
-.rep #sus,.rep #jos,.rep #sun,.rep #rad,.rep #lb{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+/* locul si data pozei raman si in repaus, coborate in coltul din stanga jos */
+#lb{position:absolute;left:0;bottom:0;transition:transform .8s ease;pointer-events:none}.rep #lb{transform:translateY(186px)}
+.rep #sus,.rep #jos,.rep #sun,.rep #rad{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
 #rad{position:absolute;right:28px;bottom:206px;width:88px}
 #rad button{display:block;width:88px;height:84px;margin-top:8px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
 #rad img{display:block;box-sizing:border-box;margin:0 auto 4px;width:60px;height:60px;border-radius:50%}
@@ -61,7 +64,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
  <div id="mij"><canvas id="kv" width="112" height="112"></canvas><div><b id="dt"></b><div id="vr"></div></div></div>
  <div id="luna"><div><b id="ln"></b><span id="lt"></span></div><canvas id="lc" width="200" height="200"></canvas></div>
 </div>
-<div id="ora"><div id="ore"><i></i><i></i><s>:</s><i></i><i></i><div id="sec"><i></i><i></i></div></div></div>
+<div id="ora"><div id="ore"><i></i><i></i><s>:</s><i></i><i></i><div id="sec"><i></i><i></i></div></div><div id="tmp"></div></div>
 <div id="jos" class="rand">
  <div><canvas id="ku" width="112" height="112"></canvas><div>Indice UV<b id="uv"></b><span id="uvt"></span></div></div>
  <div><canvas id="kp" width="112" height="112"></canvas><div>Presiune<b id="pr"></b><span id="prt"></span></div></div>
@@ -77,7 +80,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701012024';
+var BUILD = '202701012038';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -139,7 +142,7 @@ var tv,ta;
 function vreme(){clearTimeout(tv);tv=setTimeout(vreme,15*60000);
   ia('https://api.open-meteo.com/v1/forecast?latitude=44.43&longitude=26.10&current=temperature_2m,weather_code,uv_index,pressure_msl&hourly=pressure_msl&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&forecast_days=1&timezone=Europe%2FBucharest',function(a){
     var c=a.current,u=c.uv_index,mm=c.pressure_msl*.750062,h=buc(Date.now()).getUTCHours(),d=h<3?0:c.pressure_msl-a.hourly.pressure_msl[h-3];
-    $('vr').textContent=gr(c.temperature_2m)+' '+cer(c.weather_code)+', '+gr(a.daily.temperature_2m_min[0])+' la '+gr(a.daily.temperature_2m_max[0]);
+    $('tmp').textContent=gr(c.temperature_2m);$('vr').textContent=gr(c.temperature_2m)+' '+cer(c.weather_code)+', '+gr(a.daily.temperature_2m_min[0])+' la '+gr(a.daily.temperature_2m_max[0]);
     $('uv').textContent=z(u,u%1?1:0)+', '+(u<3?'scăzut':u<6?'moderat':u<8?'ridicat':u<11?'foarte ridicat':'extrem');$('uvt').textContent='Maxim azi '+z(a.daily.uv_index_max[0],1);
     $('pr').textContent=Math.round(mm)+' mmHg';$('prt').textContent=(mm<745?'Scăzută':mm<755?'Ușor scăzută':mm<=765?'Normală':'Ridicată')+', '+(d<=-1?'în scădere':d>=1?'în creștere':'stabilă');
     V.uv=u;V.mm=mm;V.cod=c.weather_code;M=a;soare();},function(){if(!M)$('vr').textContent='Vremea nu e disponibilă';clearTimeout(tv);tv=setTimeout(vreme,60000);});}
