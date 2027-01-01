@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011805';
+var BUILD = '202701011807';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -205,7 +205,9 @@ $('ps').onclick=function(){if(!rand.length)return;if(this.textContent==='Scoate 
 function comenzi(da){clearTimeout(uTimp);$('cmd').className=da?'on':'';if(da)uTimp=setTimeout(comenzi,10000);else $('ps').textContent='Scoate poza';}
 F[0].onclick=F[1].onclick=function(){comenzi(!$('cmd').className);};$('cmd').addEventListener('click',function(){comenzi(true);});
 function versiune(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
-  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!canta())location.reload(true);};x.send();}
+  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!canta()){var u=0;try{u=+sessionStorage.getItem('reinc')||0;}catch(e){}
+    /* cel mult o reincarcare pe minut, ca sa nu intre in bucla */
+    if(Date.now()-u>60000){try{sessionStorage.setItem('reinc',Date.now());}catch(e){}location.reload(true);}}};x.send();}
 var od=indexedDB.open('panou',1);od.onupgradeneeded=function(){od.result.createObjectStore('poze',{autoIncrement:true});};od.onsuccess=function(){db=od.result;citeste();};
 /* Desenele animate: canvasuri mici, ~12 cadre/s; daca tableta ramane in urma, trec singure la 5 */
 var X={},P2=6.2832,sf=0,nm=760;['ks','kv','ku','kp','ka','kl','lc'].forEach(function(k){X[k]=$(k).getContext('2d');});
@@ -257,7 +259,8 @@ function deseneaza(){var n=Date.now(),t=(n-t00)/1000,x,o;
 inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
   dSoare(t);dVreme(t);dUv(t);dPres(t);dAer(t);dPolen(t);dLuna(t);urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
 deseneaza();
-des();tic();vreme();aer();setInterval(luna,30*60000);setInterval(versiune,10*60000);
+des();tic();vreme();aer();setInterval(luna,30*60000);setInterval(versiune,2*60000);setTimeout(versiune,4000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)versiune();});
 </script>
 </body>
 </html>
