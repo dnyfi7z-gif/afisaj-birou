@@ -23,11 +23,10 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 #ora{position:absolute;left:0;right:0;top:50%;margin-top:-92px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.72);text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
 #ora i{font-style:normal;display:inline-block;width:.62em}#ora s{text-decoration:none;display:inline-block;width:.3em}
 #soare,#luna{display:flex;align-items:center;width:390px}#luna{justify-content:flex-end;text-align:right}
-#soare svg{width:150px;height:72px;margin:0 14px;overflow:visible}
-#puls{animation:puls 5s ease-in-out infinite}@keyframes puls{50%{transform:scale(1.3)}}
-#luna canvas{width:84px;height:84px;margin-left:16px}#luna b{font-size:22px}
-#mij{text-align:center}#mij b{font-size:30px}#mij div{font-size:22px}
-#jos div{max-width:330px}
+#soare canvas{width:150px;height:92px;margin:0 12px}
+#luna canvas{width:100px;height:100px;margin-left:10px}#luna b{font-size:22px}
+#mij b{font-size:30px}#vr{font-size:20px;white-space:nowrap}
+#jos>div,#mij{display:flex;align-items:center}#jos canvas,#mij canvas{width:88px;height:88px;margin-right:10px;flex:none}#jos b{font-size:25px}
 #cmd{display:none;position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:rgba(10,18,15,.97);text-shadow:none}
 #cmd.on{display:block}
 .ln{display:flex;margin:4px 0}.ln button{flex:1;height:62px;margin:4px;border:1px solid rgba(255,255,255,.35);border-radius:10px;font-size:19px}
@@ -39,16 +38,16 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <body>
 <div class="foto"></div><div class="foto"></div>
 <div id="sus" class="rand">
- <div id="soare"><div>Răsărit<b id="rs"></b></div><svg viewBox="0 0 150 72"><path d="M8 62 Q75 -50 142 62" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="5 5"/><line x1="0" y1="62" x2="150" y2="62" stroke="rgba(255,255,255,.6)" stroke-width="2"/><g id="bila"><g id="puls"><circle r="14" fill="#ffc53d" opacity=".4"/></g><circle r="9" fill="#ffc53d"/></g></svg><div>Apus<b id="ap"></b></div></div>
- <div id="mij"><b id="dt"></b><div id="vr"></div></div>
- <div id="luna"><div><b id="ln"></b><span id="lt"></span></div><canvas id="lc" width="168" height="168"></canvas></div>
+ <div id="soare"><div>Răsărit<b id="rs"></b></div><canvas id="ks" width="150" height="92"></canvas><div>Apus<b id="ap"></b></div></div>
+ <div id="mij"><canvas id="kv" width="112" height="112"></canvas><div><b id="dt"></b><div id="vr"></div></div></div>
+ <div id="luna"><div><b id="ln"></b><span id="lt"></span></div><canvas id="lc" width="200" height="200"></canvas></div>
 </div>
 <div id="ora"></div>
 <div id="jos" class="rand">
- <div>Indice UV<b id="uv"></b><span id="uvt"></span></div>
- <div>Presiune<b id="pr"></b><span id="prt"></span></div>
- <div>Calitatea aerului<b id="aq"></b><span id="aqt"></span></div>
- <div>Alergeni în aer<b id="al"></b><span id="alt"></span></div>
+ <div><canvas id="ku" width="112" height="112"></canvas><div>Indice UV<b id="uv"></b><span id="uvt"></span></div></div>
+ <div><canvas id="kp" width="112" height="112"></canvas><div>Presiune<b id="pr"></b><span id="prt"></span></div></div>
+ <div><canvas id="ka" width="112" height="112"></canvas><div>Calitatea aerului<b id="aq"></b><span id="aqt"></span></div></div>
+ <div><canvas id="kl" width="112" height="112"></canvas><div>Alergeni în aer<b id="al"></b><span id="alt"></span></div></div>
 </div>
 <button id="gol">Pune poze</button>
 <div id="cmd"><div class="ln" id="s1"></div><div class="ln" id="s2"></div>
@@ -56,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011731';
+var BUILD = '202701011736';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -94,17 +93,16 @@ var vechi='',M=null;
 function tic(){var b=buc(Date.now()),k=p(b.getUTCHours())+p(b.getUTCMinutes());
   if(k!==vechi){vechi=k;$('ora').innerHTML='<i>'+k[0]+'</i><i>'+k[1]+'</i><s>:</s><i>'+k[2]+'</i><i>'+k[3]+'</i>';$('dt').textContent=mare(data(b));soare();}
   setTimeout(tic,1000-Date.now()%1000+5);}
-/* Soarele merge pe arc; la fiecare minut aluneca de la rasarit pana la pozitia de acum */
-var anim=null;
+/* f: 0..1 ziua pe arc; 1..2 noaptea, pe sub orizont */
+var V={f:null,uv:0,mm:760,aq:0,al:0,cod:-1,zi:true};
 function soare(){if(!M)return;function mn(t){return +t.substr(11,2)*60+ +t.substr(14,2);}
-  var b=buc(Date.now()),a=mn(M.daily.sunrise[0]),f=(b.getUTCHours()*60+b.getUTCMinutes()-a)/(mn(M.daily.sunset[0])-a),t0=Date.now();
+  var b=buc(Date.now()),m=b.getUTCHours()*60+b.getUTCMinutes(),a=mn(M.daily.sunrise[0]),q=mn(M.daily.sunset[0]);
   $('rs').textContent=M.daily.sunrise[0].substr(11);$('ap').textContent=M.daily.sunset[0].substr(11);
-  clearInterval(anim);$('bila').style.display=f>=0&&f<=1?'':'none';if(f<0||f>1)return;
-  anim=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/2600),q=f*(1-Math.pow(1-k,3)),r=1-q;
-    $('bila').setAttribute('transform','translate('+(8*r*r+150*q*r+142*q*q)+' '+(62*r*r-100*q*r+62*q*q)+')');if(k===1)clearInterval(anim);},40);}
+  V.zi=m>=a&&m<=q;V.f=V.zi?(m-a)/(q-a):1+((m-q+1440)%1440)/(1440-q+a);}
 var SA=['Lună nouă','Semilună în creștere','Primul pătrar','Lună în creștere','Lună plină','Lună în descreștere','Ultimul pătrar','Semilună în descreștere'];
 var li=new Image();li.onload=luna;li.src='img/luna.png';
-function luna(){var ph=moonPhase(new Date()),c=$('lc').getContext('2d'),r=82,k=Math.cos(2*Math.PI*ph.p),q=Math.round(ph.p*4);
+var lb=document.createElement('canvas');lb.width=lb.height=168;
+function luna(){var ph=moonPhase(new Date()),c=lb.getContext('2d'),r=82,k=Math.cos(2*Math.PI*ph.p),q=Math.round(ph.p*4);
   c.clearRect(0,0,168,168);c.save();c.beginPath();c.arc(84,84,r,0,6.284);c.clip();if(li.naturalWidth)c.drawImage(li,84-r*1.12,84-r*1.12,r*2.24,r*2.24);
   c.translate(84,84);if(ph.p>.5)c.scale(-1,1);c.fillStyle='rgba(8,12,16,.8)';c.beginPath();c.arc(0,0,r+3,-Math.PI/2,Math.PI/2,true);c.ellipse(0,0,Math.abs(k)*(r+3)+.01,r+3,0,Math.PI/2,-Math.PI/2,k>0);c.fill();c.restore();
   var pl=((.5-ph.p+1)%1)*29.53,no=((1-ph.p)%1)*29.53,n=Math.round(Math.min(pl,no));
@@ -118,7 +116,7 @@ function vreme(){clearTimeout(tv);tv=setTimeout(vreme,15*60000);
     $('vr').textContent=gr(c.temperature_2m)+' '+cer(c.weather_code)+', '+gr(a.daily.temperature_2m_min[0])+' la '+gr(a.daily.temperature_2m_max[0]);
     $('uv').textContent=z(u,u%1?1:0)+', '+(u<3?'scăzut':u<6?'moderat':u<8?'ridicat':u<11?'foarte ridicat':'extrem');$('uvt').textContent='Maxim azi '+z(a.daily.uv_index_max[0],1);
     $('pr').textContent=Math.round(mm)+' mmHg';$('prt').textContent=(mm<745?'Scăzută':mm<755?'Ușor scăzută':mm<=765?'Normală':'Ridicată')+', '+(d<=-1?'în scădere':d>=1?'în creștere':'stabilă');
-    M=a;soare();},function(){if(!M)$('vr').textContent='Vremea nu e disponibilă';clearTimeout(tv);tv=setTimeout(vreme,60000);});}
+    V.uv=u;V.mm=mm;V.cod=c.weather_code;M=a;soare();},function(){if(!M)$('vr').textContent='Vremea nu e disponibilă';clearTimeout(tv);tv=setTimeout(vreme,60000);});}
 var PO=[['pm2_5','fum și funingine'],['pm10','praf'],['nitrogen_dioxide','gaze de mașini'],['ozone','ozon'],['sulphur_dioxide','fum industrial']];
 var AL=[['ragweed_pollen','Ambrozie',[1,5,20,100]],['grass_pollen','Graminee',[1,10,50,150]],['birch_pollen','Mesteacăn',[1,10,100,500]],['mugwort_pollen','Pelin',[1,10,30,100]],['alder_pollen','Arin',[1,10,50,200]],['olive_pollen','Măslin',[1,10,50,200]]];
 var PN=['','scăzut','moderat','ridicat','foarte ridicat'],aerOk=false;
@@ -127,9 +125,9 @@ function aer(){clearTimeout(ta);ta=setTimeout(aer,30*60000);
   ia('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=44.43&longitude=26.10&current=european_aqi,'+PO.map(function(o){return 'european_aqi_'+o[0];}).join(',')+','+AL.map(function(o){return o[0];}).join(',')+'&timezone=Europe%2FBucharest',function(r){
     var c=r.current,q=c.european_aqi;if(q===null||q===undefined)throw 0;
     var t=PO.map(function(o){return [o[1],c['european_aqi_'+o[0]]||0];}).sort(function(a,b){return b[1]-a[1];});
-    $('aq').textContent=Math.round(q)+' din 100, '+niv(q);$('aqt').textContent='Mai ales '+t[0][0];
+    V.aq=q;$('aq').textContent=Math.round(q)+', '+niv(q);$('aqt').textContent='Mai ales '+t[0][0];
     var l=AL.map(function(o){var v=c[o[0]]||0,n=0;o[2].forEach(function(x,i){if(v>=x)n=i+1;});return [o[1],n];}).filter(function(o){return o[1];}).sort(function(a,b){return b[1]-a[1];});
-    $('al').textContent=l.length?l[0][0]+', '+PN[l[0][1]]:'Niciunul acum';
+    V.al=l.length?l[0][1]:0;$('al').textContent=l.length?l[0][0]+', '+PN[l[0][1]]:'Niciunul acum';
     $('alt').textContent=l.length>1?l.slice(1,3).map(function(o){return o[0]+' '+PN[o[1]];}).join(', '):l.length?'Restul absenți':'În afara sezonului de polen';aerOk=true;
   },function(){if(!aerOk)$('aq').textContent=$('al').textContent='Indisponibil';clearTimeout(ta);ta=setTimeout(aer,120000);});}
 /* Pozele stau doar in memoria tabletei (IndexedDB), nu pe internet */
@@ -182,6 +180,52 @@ F[0].onclick=F[1].onclick=function(){comenzi(!$('cmd').className);};$('cmd').add
 function versiune(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
   x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!canta())location.reload(true);};x.send();}
 var od=indexedDB.open('panou',1);od.onupgradeneeded=function(){od.result.createObjectStore('poze',{autoIncrement:true});};od.onsuccess=function(){db=od.result;citeste();};
+/* Desenele animate: canvasuri mici, ~12 cadre/s; daca tableta ramane in urma, trec singure la 5 */
+var X={},P2=6.2832,sf=0,nm=760;['ks','kv','ku','kp','ka','kl','lc'].forEach(function(k){X[k]=$(k).getContext('2d');});
+function disc(c,x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,P2);c.fill();}
+function lin(c,a,b,d,e,f,w){c.strokeStyle=f;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();}
+function raze(c,x,y,r,l,n,u,f,w){for(var i=0;i<n;i++){var a=u+i*P2/n;lin(c,x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a)*(r+l),y+Math.sin(a)*(r+l),f,w);}}
+function cul(n){return ['#6fd08f','#b9d255','#f0cd48','#f59a42','#ee5f4a','#d07be6'][n];}
+function nor(c,x,y,k,f){c.fillStyle=f;c.beginPath();c.arc(x-20*k,y,14*k,0,P2);c.arc(x,y-10*k,20*k,0,P2);c.arc(x+21*k,y-1*k,15*k,0,P2);c.rect(x-20*k,y-4*k,41*k,18*k);c.fill();}
+function dSoare(t){var c=X.ks,f=V.f,x,y,i,q,g;c.clearRect(0,0,150,92);if(f===null)return;sf+=(f-sf)*.06;if(Math.abs(f-sf)<.002)sf=f;g=sf;
+  function pt(v){return v<=1?[8+134*v,58-Math.sin(v*Math.PI)*46]:[142-134*(v-1),58+Math.sin((v-1)*Math.PI)*22];}
+  for(i=0;i<=24;i++){q=pt(i/24);disc(c,q[0],q[1],1.5,g>=i/24?'rgba(255,205,80,.95)':'rgba(255,255,255,.55)');}
+  for(i=1;i<14;i++){q=pt(1+i/14);disc(c,q[0],q[1],1.1,'rgba(255,255,255,.35)');}
+  lin(c,0,58,150,58,'rgba(255,255,255,.7)',1.5);q=pt(g);x=q[0];y=q[1];
+  if(g<=1){disc(c,x,y,13+2.5*Math.sin(t*2),'rgba(255,197,61,.35)');raze(c,x,y,10,4,8,t*.6,'#ffd76a',2);disc(c,x,y,8,'#ffc53d');}
+  else{disc(c,x,y,10+2*Math.sin(t*1.5),'rgba(255,150,70,.3)');disc(c,x,y,6.5,'#e8924a');for(i=0;i<5;i++)disc(c,30+i*23,i%2?20:34,1.6,'rgba(255,255,255,'+(.45+.45*Math.sin(t*1.6+i*1.9))+')');}}
+function dVreme(t){var c=X.kv,w=V.cod,i,y,a;c.clearRect(0,0,112,112);if(w<0)return;
+  function astru(x,y,r){if(V.zi){raze(c,x,y,r+6,9,10,t*.35,'#ffd76a',4);disc(c,x,y,r,'#ffc53d');}
+    else{c.save();c.translate(x,y);c.rotate(-.35+.08*Math.sin(t*.8));c.fillStyle='#f3ecc8';c.beginPath();c.arc(0,0,r+3,-1.9,1.9);c.quadraticCurveTo(r*.75,0,Math.cos(1.9)*(r+3),-Math.sin(1.9)*(r+3));c.fill();c.restore();for(i=0;i<3;i++)disc(c,[14,98,90][i],[26,22,66][i],2.4,'rgba(255,255,255,'+(.5+.45*Math.sin(t*1.7+i*2))+')');}}
+  if(w===0){astru(56,56,24);return;}var dx=5*Math.sin(t*.7);
+  if(w<3){astru(68,40,18);nor(c,48+dx,72,1.1,'rgba(255,255,255,.95)');return;}
+  if(w===3){nor(c,70-dx,42,.9,'rgba(200,210,215,.85)');nor(c,48+dx,68,1.2,'rgba(255,255,255,.95)');return;}
+  if(w<50){for(i=0;i<5;i++){a=8*Math.sin(t*.8+i*1.3);lin(c,20+a,28+i*14,92+a,28+i*14,'rgba(255,255,255,'+(.9-i*.1)+')',6);}return;}
+  nor(c,56+dx*.5,42,1.2,'rgba(235,240,243,.95)');var zap=(w>=70&&w<80)||w===85||w===86,n=w<60?4:7;
+  for(i=0;i<n;i++){y=((t*(zap?.35:1.1)+i*.37)%1)*42+64;a=24+i*64/(n-1);if(zap)disc(c,a+4*Math.sin(t*2+i),y,3.2,'#fff');else lin(c,a,y,a-3,y+8,'#8fd0ff',3);}
+  if(w>=90&&t%3<.5){c.fillStyle='#ffd94a';c.beginPath();c.moveTo(60,56);c.lineTo(44,82);c.lineTo(56,82);c.lineTo(50,106);c.lineTo(74,74);c.lineTo(61,74);c.fill();}}
+function dUv(t){var c=X.ku,u=V.uv,n=u<3?0:u<6?2:u<8?3:u<11?4:5,f=u<.05?'#ffd98a':cul(n);c.clearRect(0,0,112,112);
+  disc(c,56,56,30+3*Math.sin(t*1.8),'rgba(255,255,255,.16)');raze(c,56,56,31,8+Math.min(8,u)+2*Math.sin(t*1.8),12,t*.3,f,4.5);disc(c,56,56,23,f);
+  c.fillStyle='#20302b';c.font='600 26px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Math.round(u),56,58);}
+function dPres(t){var c=X.kp,i,a;c.clearRect(0,0,112,112);nm+=(V.mm-nm)*.08;disc(c,56,56,48,'rgba(12,24,20,.55)');
+  for(i=0;i<5;i++){c.strokeStyle=['#ee5f4a','#f0cd48','#6fd08f','#b9d255','#7cc4ff'][i];c.lineWidth=7;c.beginPath();c.arc(56,56,42,2.36+i*.942,2.36+(i+1)*.942-.06);c.stroke();}
+  a=2.36+Math.max(0,Math.min(1,(nm-725)/70))*4.71+.05*Math.sin(t*1.7)+.02*Math.sin(t*4.1);
+  lin(c,56-Math.cos(a)*9,56-Math.sin(a)*9,56+Math.cos(a)*32,56+Math.sin(a)*32,'#fff',4);disc(c,56,56,6,'#fff');}
+function dAer(t){var c=X.ka,q=V.aq,n=q<=20?0:q<=40?1:q<=60?2:q<=80?3:q<=100?4:5,f=cul(n),i,k,a,d;c.clearRect(0,0,112,112);disc(c,56,56,46,'rgba(12,24,20,.45)');
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=6;c.beginPath();c.arc(56,56,49,0,P2);c.stroke();c.strokeStyle=f;c.beginPath();c.arc(56,56,49,-1.571,-1.571+P2*Math.max(.03,Math.min(1,q/100)));c.stroke();
+  for(i=0;i<3;i++){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();for(k=0;k<=8;k++){a=26+k*7.5;d=40+i*16+4*Math.sin(k*.9+t*2.2+i);if(k)c.lineTo(a,d);else c.moveTo(a,d);}c.stroke();}
+  k=3+Math.round(Math.min(100,q)/7);for(i=0;i<k;i++){a=i*2.4+t*(.25+i%3*.12);d=10+(i*13)%30+3*Math.sin(t+i);disc(c,56+Math.cos(a)*d,56+Math.sin(a)*d,2+i%3,f);}}
+function dPolen(t){var c=X.kl,n=V.al,i,a,k,y;c.clearRect(0,0,112,112);a=.1*Math.sin(t*1.3);
+  c.save();c.translate(56,110);c.rotate(a);c.strokeStyle='#7fce7a';c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-6,-26,0,-52);c.stroke();
+  c.fillStyle='#7fce7a';c.beginPath();c.ellipse(13,-20,13,5.5,-.5,0,P2);c.fill();c.translate(0,-62);c.rotate(.12*Math.sin(t*.9));
+  for(i=0;i<9;i++){c.rotate(P2/9);c.fillStyle='#fff';c.beginPath();c.ellipse(0,-20,6.5,13,0,0,P2);c.fill();}disc(c,0,0,10.5,'#ffc53d');c.restore();
+  for(i=0,k=n*6;i<k;i++){y=(t*.16+i*.137)%1;disc(c,56+Math.sin(i*2.1+t*.7)*(14+y*38),52-y*48+10*Math.sin(i),2+i%2,cul(n+1));}}
+function dLuna(t){var c=X.lc,s=.5+.5*Math.sin(t*1.1);c.clearRect(0,0,200,200);disc(c,100,100,90+7*s,'rgba(215,226,255,'+(.10+.10*s)+')');c.drawImage(lb,16,16);
+  for(var i=0;i<6;i++)disc(c,[14,186,178,20,100,192][i],[30,24,172,168,6,96][i],3,'rgba(255,255,255,'+Math.max(0,Math.sin(t*1.4+i*1.7))+')');}
+var t00=Date.now(),urm=Date.now(),inUrma=0,pasA=80;
+function deseneaza(){var n=Date.now(),t=(n-t00)/1000;inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
+  dSoare(t);dVreme(t);dUv(t);dPres(t);dAer(t);dPolen(t);dLuna(t);urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
+deseneaza();
 des();tic();vreme();aer();setInterval(luna,30*60000);setInterval(versiune,10*60000);
 </script>
 </body>
