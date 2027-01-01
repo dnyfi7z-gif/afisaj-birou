@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 .rand{position:absolute;left:28px;right:28px;height:104px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #sus{top:0}#jos{bottom:0}
 .rand b{display:block;font-size:27px;font-weight:600;white-space:nowrap}
-#ora{position:absolute;left:0;right:0;top:50%;margin-top:-92px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.8);text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
+#ora{position:absolute;left:0;right:0;top:50%;margin-top:-172px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.8);text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
 #ora i{font-style:normal;display:inline-block;position:relative;width:.62em;height:1em;vertical-align:top}
 #ora u{text-decoration:none;position:absolute;left:0;right:0;top:0}
 #ora u.vine{animation:vine .4s cubic-bezier(.2,.8,.3,1) both}#ora u.pleaca{animation:pleaca .35s ease-in both}
@@ -36,13 +36,13 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 #jos>div,#mij{display:flex;align-items:center}#jos canvas,#mij canvas{width:88px;height:88px;margin-right:10px;flex:none}#jos b{font-size:25px}
 #cmd{display:none;position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:rgba(10,18,15,.97);text-shadow:none}
 #cmd.on{display:block}
-#loc{position:absolute;left:28px;bottom:236px;max-width:600px;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+#loc{position:absolute;left:28px;bottom:214px;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
 #sun{position:absolute;left:28px;right:28px;bottom:112px;display:flex;justify-content:space-between}
 #sun button{width:88px;height:88px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
 #sun svg{display:block;margin:0 auto 4px;width:60px;height:60px;padding:13px;border-radius:50%;background:rgba(0,0,0,.32);fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #sun button.on svg{stroke:#14211d}
-#rad{position:absolute;right:28px;bottom:206px;display:flex}
-#rad button{width:88px;height:88px;margin-left:8px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
+#rad{position:absolute;right:28px;bottom:206px;width:88px}
+#rad button{display:block;width:88px;height:84px;margin-top:8px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
 #rad img{display:block;box-sizing:border-box;margin:0 auto 4px;width:60px;height:60px;border-radius:50%}
 .ln{display:flex;margin:4px 0}.ln button{flex:1;height:62px;margin:4px;border:1px solid rgba(255,255,255,.35);border-radius:10px;font-size:19px}
 .ln button.on{background:#e4ebe7;color:#12332b}
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011956';
+var BUILD = '202701011958';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -242,7 +242,7 @@ var SN=[['light-rain','Ploaie','#7cc8ff','<path d="M7 13a4 4 0 0 1 .4-8 5.5 5.5 
 ['pescarusi','Pescăruși','#a8ecff','<path d="M2 11c3-4 7-4 10 1 3-5 7-5 10-1M6 19c1.5-2 3.5-2 5 .5 1.5-2.5 3.5-2.5 5-.5M15 5c1-1.3 2.3-1.3 3 .3.8-1.6 2-1.6 3-.3"/>'],
 ['wolf','Lup','#dfe6ff','<path d="M4 3l4 4h8l4-4v10l-5 3-3 5-3-5-5-3zM9 11.5h.1M15 11.5h.1"/>']];
 /* Radiouri: transmisiile posturilor; canta cate unul, singur sau peste sunete */
-var RD=[['magic','Magic FM','#ffe28a',['https://live.magicfm.ro/magicfm.aacp']],['kiss','Kiss FM','#ff6b6b',['https://live.kissfm.ro/kissfm.aacp']],
+var RD=[['magic','Magic FM','#ffe28a',['https://live.magicfm.ro/magicfm.aacp']],
 ['zu','Radio ZU','#3fe0b0',['http://zuicast.digitalag.ro:9420/zu','https://live14digi.antenaplay.ro/radiozu/radiozu-48000.m3u8']],['vanilla','Vanilla','#ff5fb4',['https://stream.vanillaradio.com:8003/live']],
 ['laika','Laika Live','#ff8a7a',['https://netradio.live24.gr/laikalive-web']],['digi24','Digi24 FM','#a98bff',['https://edge76.rcs-rds.ro/digifm/digi24fm.mp3']]];
 var rk=null,ra1=null,ri=0,rt,rn=0,rp=-1,rv=0;
