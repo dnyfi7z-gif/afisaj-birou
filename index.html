@@ -76,7 +76,43 @@ html.cupoze #poze{display:block}
 #v3{font-size:24px;margin-top:6px}
 #jd{margin-left:auto;padding-left:20px}
 #o4{font-size:60px;margin-left:-3px}
-#inpanou{margin-left:34px;height:96px;width:136px;border:2px solid var(--bandsoft);border-radius:10px;font-weight:500;line-height:1.25}
+#but{margin-left:30px;width:186px}
+#but button{display:block;width:100%;height:54px;margin:8px 0;border:2px solid var(--bandsoft);border-radius:10px;font-weight:500}
+#but button.on{background:var(--bandink);color:var(--band)}
+#a3{font-size:20px;margin-top:6px;white-space:nowrap}
+.ecran{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:6}
+.ecran.on{display:flex;flex-direction:column}
+.ecran h2{font-size:24px;font-weight:600;margin-bottom:1.2vh}
+.inchide{position:absolute;right:28px;top:20px;height:54px;padding:0 24px;border:2px solid var(--ink);border-radius:10px;font-weight:600}
+#sus{flex:1;min-height:0;display:flex;padding:3vh 40px 0}
+#soare{width:55%}#soare svg{display:block;width:100%;height:30vh}
+#sore{display:flex;justify-content:space-between;font-size:20px;color:var(--soft)}
+#sore b{display:block;font-size:34px;font-weight:600;color:var(--ink)}#sore div:nth-child(2){text-align:center}#sore div:nth-child(3){text-align:right}
+#bila{will-change:transform}
+#puls{animation:puls 5s ease-in-out infinite;transform-origin:0 0}
+@keyframes puls{50%{transform:scale(1.25)}}
+#lun{flex:1;margin-left:56px;display:flex;align-items:center;padding-top:5vh}
+#lun canvas{width:210px;height:210px;flex:none;margin-right:26px}
+#lun b{display:block;font-size:28px;font-weight:600;line-height:1.15;margin-bottom:8px}
+#lun small{display:block;font-size:13px;color:var(--soft);margin-top:12px}
+#date{display:flex;background:var(--band);color:var(--bandink);padding:3vh 40px;height:48vh;--soft:var(--bandsoft)}
+#date section{width:31%}#date section+section{margin-left:3.5%}
+#date h2 span{float:right;font-weight:500;font-size:20px;line-height:30px}
+.mare{font-size:50px;font-weight:600;line-height:1}.mare span{font-size:22px;font-weight:500;margin-left:10px}
+.sub{font-size:18px;color:var(--bandsoft);margin-top:4px;line-height:1.3}
+#uvs{height:10px;border-radius:5px;margin:12px 0 6px;position:relative;background:linear-gradient(90deg,#57b47a 0 27%,#e5c23f 27% 54%,#ee8f3b 54% 72%,#e2533f 72% 100%)}
+#uvs i{position:absolute;top:-5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--band)}
+#pres{margin-top:2.6vh}
+.bara{display:flex;align-items:center;font-size:19px;height:4.9vh}
+.bara span{width:43%}.bara em{font-style:normal;width:31%;text-align:right}
+.bara div{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}.bara i{display:block;height:100%;border-radius:5px}
+#sunet{padding:3vh 40px}
+#sl{flex:1;display:flex;flex-wrap:wrap;margin:3vh -8px 1vh}
+#sl button{width:calc(25% - 16px);height:calc(33.3% - 16px);margin:8px;border:2px solid var(--line);border-radius:10px;font-size:26px;font-weight:500}
+#sl button.on{background:var(--band);border-color:var(--band);color:var(--bandink)}
+#sc{display:flex;align-items:center;font-size:22px}
+#sc button{height:64px;min-width:64px;padding:0 20px;border:2px solid var(--line);border-radius:10px;font-weight:600;margin-right:12px}
+#sv{min-width:120px;text-align:center;margin-right:12px}#stop{margin-left:auto}
 #cu{display:flex;align-items:center}#cu h2{flex:1}#cu button{height:48px;padding-left:16px;font-weight:600}
 #fis{position:absolute;left:-999px;width:1px;height:1px}
 </style>
@@ -101,7 +137,7 @@ html.cupoze #poze{display:block}
   <table><thead><tr><th>Lu</th><th>Ma</th><th>Mi</th><th>Jo</th><th>Vi</th><th>Sâ</th><th>Du</th></tr></thead><tbody id="cal"></tbody></table>
  </section>
  <section id="lista">
-  <div id="cu"><h2>De făcut</h2><button id="inpoze">Pune poze</button></div>
+  <div id="cu"><h2>De făcut</h2><button class="dcer">Aer și cer</button><button class="dsun">Sunete</button><button id="inpoze">Pune poze</button></div>
   <form id="f"><input id="nou" maxlength="120" autocomplete="off" placeholder="Scrie ceva de făcut"><button>Adaugă</button></form>
   <ul id="ul"></ul>
  </section>
@@ -110,13 +146,27 @@ html.cupoze #poze{display:block}
  <div id="rama"><div class="foto"></div><div class="foto"></div>
   <div id="uneltele"><button id="pin">Înapoi</button><button id="pur">Următoarea</button><button id="pad">Adaugă poze</button><button id="psc">Scoate poza</button></div></div>
  <div id="jos"><div class="ora" id="o3"></div>
-  <div><div id="d3"></div><div id="v3" class="soft"></div></div>
+  <div><div id="d3"></div><div id="v3" class="soft"></div><div id="a3" class="soft"></div></div>
   <div id="jd"><div>Dallas</div><div class="ora" id="o4"></div><div id="v4" class="soft"></div></div>
-  <button id="inpanou">Calendar și listă</button></div>
+  <div id="but"><button id="inpanou">Calendar și listă</button><button class="dcer">Aer și cer</button><button class="dsun">Sunete</button></div></div>
 </div>
+<div id="cer" class="ecran"><button class="inchide">Închide</button>
+ <div id="sus">
+  <div id="soare"><svg viewBox="0 0 700 250" preserveAspectRatio="xMidYMid meet"><path d="M50 200 Q350 -150 650 200" fill="none" stroke="var(--line)" stroke-width="3"/><path id="drum" d="M50 200 Q350 -150 650 200" fill="none" stroke="#e9a423" stroke-width="5"/><line x1="0" y1="200" x2="700" y2="200" stroke="var(--soft)" stroke-width="2"/><g id="bila"><g id="puls"><circle r="30" fill="#f2b63a" opacity=".3"/></g><circle r="19" fill="#f2b63a"/></g></svg>
+   <div id="sore"><div>Răsărit<b id="rs"></b></div><div id="lz"></div><div>Apus<b id="ap"></b></div></div></div>
+  <div id="lun"><canvas id="lc" width="210" height="210"></canvas><div><b id="ln"></b><div id="lt" class="soft"></div><small>Foto: G. H. Revera, CC BY-SA 3.0</small></div></div>
+ </div>
+ <div id="date">
+  <section><h2>Indice UV</h2><div class="mare" id="uv"></div><div id="uvs"><i></i></div><div class="sub" id="uvt"></div>
+   <h2 id="pres">Presiune</h2><div class="mare" id="pr"></div><div class="sub" id="prt"></div></section>
+  <section><h2>Calitatea aerului <span id="aq"></span></h2><div id="aer"><div class="sub">Se încarcă</div></div></section>
+  <section><h2>Alergeni <span id="pq"></span></h2><div id="pol"><div class="sub">Se încarcă</div></div></section>
+ </div></div>
+<div id="sunet" class="ecran"><button class="inchide">Închide</button><h2>Sunete de fundal</h2><div id="sl"></div>
+ <div id="sc"><button id="sm" aria-label="Mai încet">−</button><div id="sv"></div><button id="sp" aria-label="Mai tare">+</button><button id="st2"></button><button id="stop">Oprește tot</button></div></div>
 <input type="file" id="fis" multiple>
 <script>
-var BUILD = '202701011718';
+var BUILD = '202701011724';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -167,7 +217,7 @@ function cer(c){return c===0?'Senin':c<3?'Parțial noros':c===3?'Înnorat':c<50?
 function gr(x){return String(Math.round(x)).replace('-0','0').replace('-','−')+'°';}
 var ultima=0;
 function vreme(){var x=new XMLHttpRequest();
-  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=44.43,32.78&longitude=26.10,-96.80&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=Europe%2FBucharest,America%2FChicago');
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=44.43,32.78&longitude=26.10,-96.80&current=temperature_2m,weather_code,uv_index,pressure_msl&hourly=pressure_msl&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&forecast_days=4&timezone=Europe%2FBucharest,America%2FChicago');
   x.timeout=20000;
   x.onload=function(){try{var r=JSON.parse(x.responseText),a=r[0],d=r[1],h='',i,z;
     $('t1').textContent=gr(a.current.temperature_2m);$('c1').textContent=cer(a.current.weather_code);
@@ -175,11 +225,11 @@ function vreme(){var x=new XMLHttpRequest();
     $('v3').textContent=gr(a.current.temperature_2m)+'  '+cer(a.current.weather_code);$('v4').textContent=gr(d.current.temperature_2m)+'  '+cer(d.current.weather_code);
     for(i=1;i<4;i++){z=new Date(a.daily.time[i]+'T00:00:00Z').getUTCDay();
       h+='<div>'+ZS[z]+'<strong>'+gr(a.daily.temperature_2m_max[i])+'</strong>'+gr(a.daily.temperature_2m_min[i])+'</div>';}
-    $('zile').innerHTML=h;ultima=Date.now();}catch(e){rau();}};
+    $('zile').innerHTML=h;ultima=Date.now();CER.meteo(a);}catch(e){rau();}};
   x.onerror=x.ontimeout=rau;x.send();}
 function rau(){if(Date.now()-ultima>3*H){$('t1').textContent='';$('t2').textContent='';$('zile').innerHTML=$('v3').textContent=$('v4').textContent='';$('c1').textContent='Vremea nu e disponibilă. Verifică Wi-Fi-ul.';}setTimeout(vreme,60000);}
 function nou(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
-  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!$('nou').value)location.reload(true);};x.send();}
+  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!$('nou').value&&!CER.canta())location.reload(true);};x.send();}
 /* Pozele stau doar în memoria tabletei (IndexedDB), nu pe internet */
 var MINUT=60000,db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],uTimp,pTimp,atins=Date.now();
 var F=document.querySelectorAll('.foto'),R=document.documentElement;
@@ -221,9 +271,95 @@ $('fis').onchange=function(){if(this.files.length)importa(this.files);this.value
 $('inpoze').onclick=function(){if(!db)return;if(chei.length)mod(true);else $('fis').click();};
 $('inpanou').onclick=function(){unelte(false);mod(false);};
 document.addEventListener('click',function(){atins=Date.now();},true);document.addEventListener('input',function(){atins=Date.now();},true);
-setInterval(function(){if(Date.now()-atins>2*MINUT&&!R.classList.contains('cupoze')&&chei.length&&!$('nou').value)mod(true);},5000);
+setInterval(function(){if(Date.now()-atins>2*MINUT){CER.inchide();if(!R.classList.contains('cupoze')&&chei.length&&!$('nou').value)mod(true);}},5000);
 var od=indexedDB.open('panou',1);od.onupgradeneeded=function(){od.result.createObjectStore('poze',{autoIncrement:true});};
 od.onsuccess=function(){db=od.result;citeste(function(){mod(true);});};od.onerror=function(){$('inpoze').style.display='none';};
+/* ---- Soare, lună, aer, sunete ---- */
+var RAD = Math.PI / 180, DAYMS = 86400000, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
+function toDays(date) { return date.valueOf() / DAYMS - 0.5 + J1970 - J2000; }
+function ra(l, b) { return Math.atan2(Math.sin(l) * Math.cos(OBL) - Math.tan(b) * Math.sin(OBL), Math.cos(l)); }
+function dec(l, b) { return Math.asin(Math.sin(b) * Math.cos(OBL) + Math.cos(b) * Math.sin(OBL) * Math.sin(l)); }
+function sunCoords(d) { var M = RAD * (357.5291 + 0.98560028 * d);
+  var L = M + RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + RAD * 102.9372 + Math.PI;
+  return { dec: dec(L, 0), ra: ra(L, 0) }; }
+function moonCoords(d) { var L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
+  var l = L + RAD * 6.289 * Math.sin(M), b = RAD * 5.128 * Math.sin(F); return { ra: ra(l, b), dec: dec(l, b), dist: 385001 - 20905 * Math.cos(M) }; }
+function moonPhase(date) { var d = toDays(date), s = sunCoords(d), m = moonCoords(d), sd = 149598000;
+  var phi = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+  var inc = Math.atan2(sd * Math.sin(phi), m.dist - sd * Math.cos(phi));
+  var ang = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra), Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+  return { f: (1 + Math.cos(inc)) / 2, p: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI }; }
+
+var CER=(function(){
+  var M=null,SA=['Lună nouă','Semilună în creștere','Primul pătrar','Lună în creștere','Lună plină','Lună în descreștere','Ultimul pătrar','Semilună în descreștere'];
+  function z(x,n){return x.toFixed(n).replace('.',',');}
+  function min(t){return +t.substr(11,2)*60+ +t.substr(14,2);}
+  function aici(f){var t=1-f,x=50*t*t+700*t*f+650*f*f,y=200*t*t-300*t*f+200*f*f;$('bila').setAttribute('transform','translate('+x+' '+y+')');}
+  var anim=null;
+  function soare(cuAnim){if(!M)return;var b=buc(Date.now()),m=b.getUTCHours()*60+b.getUTCMinutes(),a=min(M.daily.sunrise[0]),p=min(M.daily.sunset[0]),f=(m-a)/(p-a),zi=f>=0&&f<=1,d=p-a;
+    $('rs').textContent=M.daily.sunrise[0].substr(11);$('ap').textContent=M.daily.sunset[0].substr(11);
+    $('lz').innerHTML='Lumină '+Math.floor(d/60)+' h '+d%60+' min<br>'+(f<0?'Răsare peste '+ore(a-m):zi?'Apune peste '+ore(p-m):'Soarele a apus');
+    var dr=$('drum'),l=dr.getTotalLength(),tinta=Math.max(0,Math.min(1,f));clearInterval(anim);
+    dr.style.strokeDasharray=l;$('bila').style.opacity=zi||cuAnim?1:0;
+    function pas(k){var q=tinta*k,c=0,i,pct;aici(q);pct=dr.getPointAtLength(0);for(i=1;i<=40;i++){var t=q*i/40,x=50*(1-t)*(1-t)+700*t*(1-t)+650*t*t,y=200*(1-t)*(1-t)-300*t*(1-t)+200*t*t;c+=Math.sqrt((x-pct.x)*(x-pct.x)+(y-pct.y)*(y-pct.y));pct={x:x,y:y};}dr.style.strokeDashoffset=Math.max(0,l-c);}
+    if(!cuAnim||f<0){pas(1);$('bila').style.opacity=zi?1:0;return;}
+    var t0=Date.now();anim=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/2600),e=1-Math.pow(1-k,3);pas(e);if(k===1){clearInterval(anim);if(!zi)$('bila').style.opacity=0;}},40);}
+  function ore(m){return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min';}
+  var li=new Image();li.onload=function(){luna();};li.src='img/luna.png';
+  function luna(){var ph=moonPhase(new Date()),c=$('lc').getContext('2d'),r=100,k=Math.cos(2*Math.PI*ph.p);
+    c.clearRect(0,0,210,210);c.save();c.beginPath();c.arc(105,105,r,0,6.284);c.clip();
+    if(li.naturalWidth)c.drawImage(li,105-r*1.12,105-r*1.12,r*2.24,r*2.24);else{c.fillStyle='#cfcabd';c.fillRect(0,0,210,210);}
+    c.translate(105,105);if(ph.p>.5)c.scale(-1,1);c.fillStyle='rgba(6,14,12,.88)';c.beginPath();c.arc(0,0,r+3,-Math.PI/2,Math.PI/2,true);c.ellipse(0,0,Math.abs(k)*(r+3)+.01,r+3,0,Math.PI/2,-Math.PI/2,k>0);c.fill();c.restore();
+    var pl=((.5-ph.p+1)%1)*29.53,no=((1-ph.p)%1)*29.53,n=Math.round(Math.min(pl,no));
+    var q=Math.round(ph.p*4);$('ln').textContent=SA[Math.abs(ph.p*4-q)<.14?q%4*2:Math.floor(ph.p*4)*2+1];
+    $('lt').innerHTML='Luminată '+Math.round(ph.f*100)+'%<br>'+(pl<no?'Lună plină ':'Lună nouă ')+(n===0?'azi':n===1?'mâine':'peste '+n+(n>19?' de':'')+' zile');}
+  function uvn(u){return u<3?'Scăzut':u<6?'Moderat':u<8?'Ridicat':u<11?'Foarte ridicat':'Extrem';}
+  var sAer='',sUv='';
+  function scurt(){$('a3').textContent=[sAer,sUv].filter(Boolean).join('  ·  ');}
+  function meteo(a){M=a;var u=a.current.uv_index,mx=a.daily.uv_index_max[0],hp=a.current.pressure_msl,mm=hp*.750062,h=buc(Date.now()).getUTCHours(),d=h<3?0:hp-a.hourly.pressure_msl[h-3];
+    $('uv').innerHTML=z(u,u%1?1:0)+'<span>'+uvn(u)+'</span>';$('uvs').firstChild.style.left=Math.max(2,Math.min(98,u/11*100))+'%';
+    $('uvt').textContent='Maxim azi '+z(mx,1)+'. '+(u<3?'Nu ai nevoie de protecție acum.':u<6?'Ochelari de soare și cremă.':'Evită soarele la amiază.');
+    $('pr').innerHTML=Math.round(mm)+'<span>mmHg, '+(d<=-1?'scade':d>=1?'crește':'stabilă')+'</span>';
+    $('prt').textContent=Math.round(hp)+' hPa. '+(mm<745?'Scăzută, vreme instabilă.':mm<755?'Ușor scăzută, vreme schimbătoare.':mm<=765?'Normală.':'Ridicată, vreme stabilă.');
+    sUv='UV '+z(u,u%1?1:0);scurt();soare();}
+  var NV=[[20,'bun','#57b47a'],[40,'acceptabil','#a9c04a'],[60,'moderat','#e5c23f'],[80,'slab','#ee8f3b'],[100,'foarte slab','#e2533f'],[1e9,'extrem','#c77bd8']];
+  var PO=[['pm2_5','Fum și funingine'],['pm10','Praf'],['nitrogen_dioxide','Gaze de mașini'],['ozone','Ozon'],['sulphur_dioxide','Fum industrial']];
+  var AL=[['ragweed_pollen','Ambrozie',[1,5,20,100]],['grass_pollen','Graminee',[1,10,50,150]],['birch_pollen','Mesteacăn',[1,10,100,500]],['mugwort_pollen','Pelin',[1,10,30,100]],['alder_pollen','Arin',[1,10,50,200]],['olive_pollen','Măslin',[1,10,50,200]]];
+  var PN=[['absent','transparent'],['scăzut','#57b47a'],['moderat','#e5c23f'],['ridicat','#ee8f3b'],['foarte ridicat','#e2533f']];
+  function niv(q){for(var i=0;i<5;i++)if(q<=NV[i][0])return NV[i];return NV[5];}
+  function bara(n,w,c,t){return '<div class="bara"><span>'+n+'</span><div><i style="width:'+w+'%;background:'+c+'"></i></div><em>'+t+'</em></div>';}
+  function aer(){var x=new XMLHttpRequest();x.open('GET','https://air-quality-api.open-meteo.com/v1/air-quality?latitude=44.43&longitude=26.10&current=european_aqi,'+PO.map(function(o){return 'european_aqi_'+o[0];}).join(',')+','+AL.map(function(o){return o[0];}).join(',')+'&timezone=Europe%2FBucharest');x.timeout=20000;
+    x.onload=function(){try{var c=JSON.parse(x.responseText).current,q=c.european_aqi,n=niv(q),h='',w=0;if(q===null||q===undefined)throw 0;
+      $('aq').textContent=Math.round(q)+', '+n[1];
+      PO.map(function(o){return [o[1],c['european_aqi_'+o[0]]||0];}).sort(function(a,b){return b[1]-a[1];}).forEach(function(o){var l=niv(o[1]);h+=bara(o[0],Math.max(2,Math.min(100,o[1])),l[2],l[1]);});
+      $('aer').innerHTML=h+'<div class="sub">Indice european: 0 e curat, peste 100 e extrem.</div>';h='';
+      AL.forEach(function(o){var v=c[o[0]]||0,l=0;o[2].forEach(function(t,i){if(v>=t)l=i+1;});w=Math.max(w,l);h+=bara(o[1],l*25,PN[l][1],PN[l][0]);});
+      $('pol').innerHTML=h;$('pq').textContent=w?PN[w][0]:'niciunul acum';sAer='Aer '+n[1];scurt();}catch(e){er();}};
+    x.onerror=x.ontimeout=er;x.send();}
+  function er(){if(!sAer)$('aer').innerHTML=$('pol').innerHTML='<div class="sub">Datele nu sunt disponibile acum. Reîncerc singur.</div>';setTimeout(aer,120000);}
+  /* Sunete: fișierele primei tablete, de pe același site */
+  var SN=[['light-rain','Ploaie ușoară'],['heavy-rain','Ploaie torențială'],['rain-on-window','Ploaie pe geam'],['rain-on-leaves','Ploaie pe frunze'],['rain-on-tent','Ploaie pe cort'],['rain-on-car-roof','Ploaie pe mașină'],['waves','Valuri'],['river','Râu'],['campfire','Șemineu'],['thunder','Tunete'],['birds','Păsări'],['wolf','Lup']];
+  var on={},vol=6,TM=[0,30,60,120],ti=0,tt=null;try{vol=+(localStorage.getItem('volum')||6);}catch(e){}
+  function canta(){return Object.keys(on).length>0;}
+  function stinge(k){var a=on[k];delete on[k];clearTimeout(a._t);a.pause();a.removeAttribute('src');a.load();}
+  function porneste(k){var a=new Audio('../afisaj-tableta/sounds/'+k+'.mp3');on[k]=a;a.volume=vol/10;
+    if(k==='wolf')a.addEventListener('ended',function(){a._t=setTimeout(function(){if(on.wolf===a){a.currentTime=0;a.play();}},(120+Math.random()*60)*1000);});else a.loop=true;
+    a.addEventListener('error',function(){if(on[k]===a){delete on[k];des();}});
+    var p=a.play();if(p&&p['catch'])p['catch'](function(){if(on[k]===a){delete on[k];des();}});}
+  function des(){var b=$('sl').children,i;for(i=0;i<b.length;i++)b[i].className=on[SN[i][0]]?'on':'';
+    $('sv').textContent='Volum '+vol;$('st2').textContent=TM[ti]?'Se oprește după '+TM[ti]+' min':'Fără oprire automată';
+    b=document.querySelectorAll('.dsun');for(i=0;i<b.length;i++)b[i].className='dsun'+(canta()?' on':'');}
+  SN.forEach(function(o){var b=document.createElement('button');b.textContent=o[1];b.onclick=function(){if(on[o[0]])stinge(o[0]);else{porneste(o[0]);ceasOprire();}des();};$('sl').appendChild(b);});
+  function gata(){Object.keys(on).forEach(stinge);ti=0;clearTimeout(tt);des();}
+  function ceasOprire(){clearTimeout(tt);if(TM[ti])tt=setTimeout(gata,TM[ti]*60000);}
+  function v(d){vol=Math.max(1,Math.min(10,vol+d));for(var k in on)on[k].volume=vol/10;try{localStorage.setItem('volum',vol);}catch(e){}des();}
+  $('sm').onclick=function(){v(-1);};$('sp').onclick=function(){v(1);};$('stop').onclick=gata;$('st2').onclick=function(){ti=(ti+1)%4;ceasOprire();des();};
+  function inchide(){$('cer').className=$('sunet').className='ecran';}
+  function leaga(c,f){var b=document.querySelectorAll(c),i;for(i=0;i<b.length;i++)b[i].onclick=f;}
+  leaga('.inchide',inchide);leaga('.dcer',function(){$('cer').className='ecran on';luna();soare(true);});leaga('.dsun',function(){$('sunet').className='ecran on';});
+  des();aer();setInterval(aer,30*60000);setInterval(function(){if($('cer').className==='ecran on')soare();},60000);setInterval(luna,30*60000);
+  return {meteo:meteo,canta:canta,inchide:inchide};
+})();
 tic();arata();vreme();setInterval(vreme,15*60000);setInterval(nou,10*60000);
 </script>
 </body>
