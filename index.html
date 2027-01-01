@@ -13,15 +13,20 @@
 @font-face{font-family:Outfit;src:url(fonts/Outfit-latin.woff2) format('woff2');font-weight:100 800;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#20302b}
-body{font:500 18px/1.25 Outfit,sans-serif;color:rgba(255,255,255,.88);text-shadow:0 1px 4px rgba(0,0,0,.75)}
+body{font:500 18px/1.25 Outfit,sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 9px rgba(0,0,0,.8)}
 button{font:inherit;color:inherit;background:none;border:0;outline:0}
-.foto{position:absolute;top:0;left:0;right:0;bottom:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s}
+.foto{position:absolute;top:0;left:0;width:100%;height:100%;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s;will-change:transform,opacity}
 .foto.on{opacity:1}
 .rand{position:absolute;left:28px;right:28px;height:104px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #sus{top:0}#jos{bottom:0}
-.rand b{display:block;font-size:27px;font-weight:600;color:rgba(255,255,255,.95);white-space:nowrap}
+.rand b{display:block;font-size:27px;font-weight:600;white-space:nowrap}
 #ora{position:absolute;left:0;right:0;top:50%;margin-top:-92px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.72);text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
-#ora i{font-style:normal;display:inline-block;width:.62em}#ora s{text-decoration:none;display:inline-block;width:.3em}
+#ora i{font-style:normal;display:inline-block;position:relative;width:.62em;height:1em;vertical-align:top}
+#ora u{text-decoration:none;position:absolute;left:0;right:0;top:0}
+#ora u.vine{animation:vine .6s cubic-bezier(.2,.8,.3,1) both}#ora u.pleaca{animation:pleaca .5s ease-in both}
+@keyframes vine{from{transform:translateY(45%);opacity:0}}@keyframes pleaca{to{transform:translateY(-45%);opacity:0}}
+#ora s{text-decoration:none;display:inline-block;width:.3em;vertical-align:top;animation:bate 2s ease-in-out infinite}@keyframes bate{50%{opacity:.35}}
+#ore{display:inline-block;position:relative}#sec{position:absolute;left:100%;bottom:22px;margin-left:16px;font-size:80px;line-height:80px;width:1.3em;text-align:left}
 #soare,#luna{display:flex;align-items:center;width:390px}#luna{justify-content:flex-end;text-align:right}
 #soare canvas{width:150px;height:92px;margin:0 12px}
 #luna canvas{width:100px;height:100px;margin-left:10px}#luna b{font-size:22px}
@@ -42,7 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
  <div id="mij"><canvas id="kv" width="112" height="112"></canvas><div><b id="dt"></b><div id="vr"></div></div></div>
  <div id="luna"><div><b id="ln"></b><span id="lt"></span></div><canvas id="lc" width="200" height="200"></canvas></div>
 </div>
-<div id="ora"></div>
+<div id="ora"><div id="ore"><i></i><i></i><s>:</s><i></i><i></i><div id="sec"><i></i><i></i></div></div></div>
 <div id="jos" class="rand">
  <div><canvas id="ku" width="112" height="112"></canvas><div>Indice UV<b id="uv"></b><span id="uvt"></span></div></div>
  <div><canvas id="kp" width="112" height="112"></canvas><div>Presiune<b id="pr"></b><span id="prt"></span></div></div>
@@ -55,7 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011736';
+var BUILD = '202701011741';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -90,8 +95,12 @@ function gr(x){return String(Math.round(x)).replace('-0','0').replace('-','−')
 
 function z(x,n){return x.toFixed(n).replace('.',',');}
 var vechi='',M=null;
-function tic(){var b=buc(Date.now()),k=p(b.getUTCHours())+p(b.getUTCMinutes());
-  if(k!==vechi){vechi=k;$('ora').innerHTML='<i>'+k[0]+'</i><i>'+k[1]+'</i><s>:</s><i>'+k[2]+'</i><i>'+k[3]+'</i>';$('dt').textContent=mare(data(b));soare();}
+var CF=document.querySelectorAll('#ora i');
+function cifre(t){for(var i=0;i<6;i++){var e=CF[i],v=e.lastChild;if(v&&v.textContent===t[i])continue;
+    while(e.childNodes.length>1)e.removeChild(e.firstChild);
+    var n=document.createElement('u');n.textContent=t[i];if(v){v.className='pleaca';n.className='vine';}e.appendChild(n);}}
+function tic(){var b=buc(Date.now()),k=p(b.getUTCHours())+p(b.getUTCMinutes());cifre(k+p(b.getUTCSeconds()));
+  if(k!==vechi){vechi=k;$('dt').textContent=mare(data(b));soare();}
   setTimeout(tic,1000-Date.now()%1000+5);}
 /* f: 0..1 ziua pe arc; 1..2 noaptea, pe sub orizont */
 var V={f:null,uv:0,mm:760,aq:0,al:0,cod:-1,zi:true};
@@ -131,7 +140,7 @@ function aer(){clearTimeout(ta);ta=setTimeout(aer,30*60000);
     $('alt').textContent=l.length>1?l.slice(1,3).map(function(o){return o[0]+' '+PN[o[1]];}).join(', '):l.length?'Restul absenți':'În afara sezonului de polen';aerOk=true;
   },function(){if(!aerOk)$('aq').textContent=$('al').textContent='Indisponibil';clearTimeout(ta);ta=setTimeout(aer,120000);});}
 /* Pozele stau doar in memoria tabletei (IndexedDB), nu pe internet */
-var db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],pTimp,uTimp,F=document.querySelectorAll('.foto');
+var sens=false,db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],pTimp,uTimp,F=document.querySelectorAll('.foto');
 function mag(m){return db.transaction('poze',m).objectStore('poze');}
 function amesteca(a){var i,j,t;a=a.slice();for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function citeste(){var k=[];mag('readonly').openCursor().onsuccess=function(e){var c=e.target.result;if(c){k.push(c.key);c['continue']();return;}
@@ -140,16 +149,19 @@ function pune(){clearTimeout(pTimp);if(!rand.length)return;
   if(++poz>=rand.length){var u=rand[rand.length-1];rand=amesteca(chei);if(rand.length>1&&rand[0]===u)rand.push(rand.shift());poz=0;}
   mag('readonly').get(rand[poz]).onsuccess=function(e){if(!e.target.result)return;
     var n=1-strat,url=URL.createObjectURL(new Blob([e.target.result],{type:'image/jpeg'})),im=new Image();
-    im.onload=function(){F[n].style.backgroundImage='url('+url+')';F[n].className='foto on';F[strat].className='foto';if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};im.src=url;};
+    im.onload=function(){var e=F[n].style,lat=Math.round(im.width*innerHeight/im.height),d=lat-innerWidth;if(d<20){d=0;lat=innerWidth;}
+      /* poza mai lata decat ecranul aluneca incet, ca sa se vada toata; sensul alterneaza */
+      sens=!sens;e.transition='opacity 1.2s';e.width=lat+'px';e.backgroundImage='url('+url+')';e.transform='translate3d('+(sens?0:-d)+'px,0,0)';F[n].offsetWidth;
+      if(d){e.transition='opacity 1.2s, transform 61s linear';e.transform='translate3d('+(sens?-d:0)+'px,0,0)';}F[n].className='foto on';F[strat].className='foto';if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};im.src=url;};
   pTimp=setTimeout(pune,60000);}
 function scrieP(buf,gata){var t=db.transaction('poze','readwrite');t.objectStore('poze').add(buf);t.oncomplete=t.onerror=t.onabort=function(){gata();};}
 function b64(s){var b=atob(s),n=b.length,a=new Uint8Array(n);while(n--)a[n]=b.charCodeAt(n);return a.buffer;}
 /* Poza intreaga peste o dublura estompata a ei; estomparea = micsorare puternica, apoi marire */
 function compune(f,gata){var u=URL.createObjectURL(f),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);gata(null);};
-  im.onload=function(){var W=1280,H=800,w=im.width,h=im.height,c=document.createElement('canvas'),x,m=document.createElement('canvas'),k=Math.max(W/w,H/h),r=w/h;
-    c.width=W;c.height=H;x=c.getContext('2d');m.width=32;m.height=20;m.getContext('2d').drawImage(im,(32-w*k/40)/2,(20-h*k/40)/2,w*k/40,h*k/40);
-    x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
-    if(!(r>1.3&&r<1.8))k=Math.min(W/w,H/h);x.drawImage(im,(W-w*k)/2,(H-h*k)/2,w*k,h*k);URL.revokeObjectURL(u);
+  im.onload=function(){var W=1280,H=800,w=im.width,h=im.height,c=document.createElement('canvas'),x,m=document.createElement('canvas'),r=w/h,k;if(r>=1.8)W=Math.min(2400,Math.round(H*r));k=Math.max(W/w,H/h);
+    c.width=W;c.height=H;x=c.getContext('2d');m.width=32;m.height=20;if(r<1.3)m.getContext('2d').drawImage(im,(32-w*k/40)/2,(20-h*k/40)/2,w*k/40,h*k/40);
+    x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);
+    if(r<1.3)k=Math.min(W/w,H/h);x.drawImage(im,(W-w*k)/2,(H-h*k)/2,w*k,h*k);URL.revokeObjectURL(u);
     c.toBlob(function(b){var q=new FileReader();q.onload=function(){gata(q.result);};q.readAsArrayBuffer(b);},'image/jpeg',.88);};im.src=u;}
 function importa(fs){var coada=[].slice.call(fs);function una(){if(!coada.length){citeste();return;}var f=coada.shift();
     if(/\.json$/.test(f.name)){var r=new FileReader();r.onload=function(){var j;try{j=JSON.parse(r.result);}catch(e){una();return;}
