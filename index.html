@@ -20,13 +20,13 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 .rand{position:absolute;left:28px;right:28px;height:104px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #sus{top:0}#jos{bottom:0}
 .rand b{display:block;font-size:27px;font-weight:600;white-space:nowrap}
-#ora{position:absolute;left:0;right:0;top:50%;margin-top:-92px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.72);text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
+#ora{position:absolute;left:0;right:0;top:50%;margin-top:-92px;text-align:center;font-size:184px;line-height:184px;font-weight:500;color:rgba(255,255,255,.8);text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
 #ora i{font-style:normal;display:inline-block;position:relative;width:.62em;height:1em;vertical-align:top}
 #ora u{text-decoration:none;position:absolute;left:0;right:0;top:0}
-#ora u.vine{animation:vine .6s cubic-bezier(.2,.8,.3,1) both}#ora u.pleaca{animation:pleaca .5s ease-in both}
+#ora u.vine{animation:vine .4s cubic-bezier(.2,.8,.3,1) both}#ora u.pleaca{animation:pleaca .35s ease-in both}
 @keyframes vine{from{transform:translateY(45%);opacity:0}}@keyframes pleaca{to{transform:translateY(-45%);opacity:0}}
-#ora s{text-decoration:none;display:inline-block;width:.3em;vertical-align:top;animation:bate 2s ease-in-out infinite}@keyframes bate{50%{opacity:.35}}
-#ore{display:inline-block;position:relative}#sec{position:absolute;left:100%;bottom:22px;margin-left:16px;font-size:80px;line-height:80px;width:1.3em;text-align:left}
+#ora s{text-decoration:none;display:inline-block;width:.3em;vertical-align:top}
+#ore{display:inline-block;position:relative}#ora u,#ora s{-webkit-text-stroke:5px #000;paint-order:stroke fill}#sec u{-webkit-text-stroke-width:3.5px}#sec{position:absolute;left:100%;bottom:22px;margin-left:16px;font-size:80px;line-height:80px;width:1.3em;text-align:left}
 #soare,#luna{display:flex;align-items:center;width:390px}#luna{justify-content:flex-end;text-align:right}
 #soare canvas{width:150px;height:92px;margin:0 12px}
 #luna canvas{width:100px;height:100px;margin-left:10px}#luna b{font-size:22px}
@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011741';
+var BUILD = '202701011745';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -140,7 +140,7 @@ function aer(){clearTimeout(ta);ta=setTimeout(aer,30*60000);
     $('alt').textContent=l.length>1?l.slice(1,3).map(function(o){return o[0]+' '+PN[o[1]];}).join(', '):l.length?'Restul absenți':'În afara sezonului de polen';aerOk=true;
   },function(){if(!aerOk)$('aq').textContent=$('al').textContent='Indisponibil';clearTimeout(ta);ta=setTimeout(aer,120000);});}
 /* Pozele stau doar in memoria tabletei (IndexedDB), nu pe internet */
-var sens=false,db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],pTimp,uTimp,F=document.querySelectorAll('.foto');
+var MP=null,sens=false,db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],pTimp,uTimp,F=document.querySelectorAll('.foto');
 function mag(m){return db.transaction('poze',m).objectStore('poze');}
 function amesteca(a){var i,j,t;a=a.slice();for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function citeste(){var k=[];mag('readonly').openCursor().onsuccess=function(e){var c=e.target.result;if(c){k.push(c.key);c['continue']();return;}
@@ -151,8 +151,7 @@ function pune(){clearTimeout(pTimp);if(!rand.length)return;
     var n=1-strat,url=URL.createObjectURL(new Blob([e.target.result],{type:'image/jpeg'})),im=new Image();
     im.onload=function(){var e=F[n].style,lat=Math.round(im.width*innerHeight/im.height),d=lat-innerWidth;if(d<20){d=0;lat=innerWidth;}
       /* poza mai lata decat ecranul aluneca incet, ca sa se vada toata; sensul alterneaza */
-      sens=!sens;e.transition='opacity 1.2s';e.width=lat+'px';e.backgroundImage='url('+url+')';e.transform='translate3d('+(sens?0:-d)+'px,0,0)';F[n].offsetWidth;
-      if(d){e.transition='opacity 1.2s, transform 61s linear';e.transform='translate3d('+(sens?-d:0)+'px,0,0)';}F[n].className='foto on';F[strat].className='foto';if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};im.src=url;};
+      sens=!sens;e.width=lat+'px';e.backgroundImage='url('+url+')';e.transform='translate3d('+(sens?0:-d)+'px,0,0)';MP={e:e,d:d,s:sens,t:Date.now(),x:-1};F[n].className='foto on';F[strat].className='foto';if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};im.src=url;};
   pTimp=setTimeout(pune,60000);}
 function scrieP(buf,gata){var t=db.transaction('poze','readwrite');t.objectStore('poze').add(buf);t.oncomplete=t.onerror=t.onabort=function(){gata();};}
 function b64(s){var b=atob(s),n=b.length,a=new Uint8Array(n);while(n--)a[n]=b.charCodeAt(n);return a.buffer;}
@@ -235,7 +234,11 @@ function dPolen(t){var c=X.kl,n=V.al,i,a,k,y;c.clearRect(0,0,112,112);a=.1*Math.
 function dLuna(t){var c=X.lc,s=.5+.5*Math.sin(t*1.1);c.clearRect(0,0,200,200);disc(c,100,100,90+7*s,'rgba(215,226,255,'+(.10+.10*s)+')');c.drawImage(lb,16,16);
   for(var i=0;i<6;i++)disc(c,[14,186,178,20,100,192][i],[30,24,172,168,6,96][i],3,'rgba(255,255,255,'+Math.max(0,Math.sin(t*1.4+i*1.7))+')');}
 var t00=Date.now(),urm=Date.now(),inUrma=0,pasA=80;
-function deseneaza(){var n=Date.now(),t=(n-t00)/1000;inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
+var DP=document.querySelector('#ora s'),dpv='';
+function deseneaza(){var n=Date.now(),t=(n-t00)/1000,x,o;
+  if(MP&&MP.d){x=Math.round(MP.d*Math.min(1,(n-MP.t)/61000));if(x!==MP.x){MP.x=x;MP.e.transform='translate3d('+(MP.s?-x:x-MP.d)+'px,0,0)';}}
+  o=(.78+.22*Math.cos(t*3.1416)).toFixed(1);if(o!==dpv){dpv=o;DP.style.opacity=o;}
+inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
   dSoare(t);dVreme(t);dUv(t);dPres(t);dAer(t);dPolen(t);dLuna(t);urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
 deseneaza();
 des();tic();vreme();aer();setInterval(luna,30*60000);setInterval(versiune,10*60000);
