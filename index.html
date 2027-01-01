@@ -36,11 +36,14 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 #jos>div,#mij{display:flex;align-items:center}#jos canvas,#mij canvas{width:88px;height:88px;margin-right:10px;flex:none}#jos b{font-size:25px}
 #cmd{display:none;position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:rgba(10,18,15,.97);text-shadow:none}
 #cmd.on{display:block}
-#loc{position:absolute;left:28px;bottom:214px;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+#loc{position:absolute;left:28px;bottom:236px;max-width:600px;font-size:24px;line-height:30px;font-weight:600;opacity:0;transition:opacity 1.2s}#loc svg{width:22px;height:22px;vertical-align:-3px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
 #sun{position:absolute;left:28px;right:28px;bottom:112px;display:flex;justify-content:space-between}
 #sun button{width:88px;height:88px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
 #sun svg{display:block;margin:0 auto 4px;width:60px;height:60px;padding:13px;border-radius:50%;background:rgba(0,0,0,.32);fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #sun button.on svg{stroke:#14211d}
+#rad{position:absolute;right:28px;bottom:206px;display:flex}
+#rad button{width:88px;height:88px;margin-left:8px;font-size:15px;font-weight:500;line-height:20px;text-shadow:inherit;white-space:nowrap}
+#rad img{display:block;box-sizing:border-box;margin:0 auto 4px;width:60px;height:60px;border-radius:50%}
 .ln{display:flex;margin:4px 0}.ln button{flex:1;height:62px;margin:4px;border:1px solid rgba(255,255,255,.35);border-radius:10px;font-size:19px}
 .ln button.on{background:#e4ebe7;color:#12332b}
 #gol{display:none;position:absolute;left:50%;margin-left:-110px;width:220px;height:64px;top:72%;border:2px solid #fff;border-radius:10px;font-size:22px}
@@ -63,13 +66,14 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 </div>
 <div id="loc"><svg viewBox="0 0 24 24"><path d="M12 22c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="loct"></span></div>
 <button id="gol">Pune poze</button>
+<div id="rad"></div>
 <div id="sun"></div>
 <div id="cmd">
  <div class="ln"><button id="sm">Mai încet</button><button id="sp">Mai tare</button><button id="st"></button><button id="sx">Oprește sunetele</button><button id="pu">Poza următoare</button><button id="pa">Adaugă poze</button><button id="ps">Scoate poza</button></div></div>
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011947';
+var BUILD = '202701011956';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -237,17 +241,31 @@ var SN=[['light-rain','Ploaie','#7cc8ff','<path d="M7 13a4 4 0 0 1 .4-8 5.5 5.5 
 ['birds','Păsări','#ffc0d0','<path d="M3 20l6-5M16 7h.1M21 8l-3-1a4 4 0 0 0-8 0c0 3-2 6-7 8 3 3 9 4 12 1 2-2 3-5 3-7z"/>'],
 ['pescarusi','Pescăruși','#a8ecff','<path d="M2 11c3-4 7-4 10 1 3-5 7-5 10-1M6 19c1.5-2 3.5-2 5 .5 1.5-2.5 3.5-2.5 5-.5M15 5c1-1.3 2.3-1.3 3 .3.8-1.6 2-1.6 3-.3"/>'],
 ['wolf','Lup','#dfe6ff','<path d="M4 3l4 4h8l4-4v10l-5 3-3 5-3-5-5-3zM9 11.5h.1M15 11.5h.1"/>']];
+/* Radiouri: transmisiile posturilor; canta cate unul, singur sau peste sunete */
+var RD=[['magic','Magic FM','#ffe28a',['https://live.magicfm.ro/magicfm.aacp']],['kiss','Kiss FM','#ff6b6b',['https://live.kissfm.ro/kissfm.aacp']],
+['zu','Radio ZU','#3fe0b0',['http://zuicast.digitalag.ro:9420/zu','https://live14digi.antenaplay.ro/radiozu/radiozu-48000.m3u8']],['vanilla','Vanilla','#ff5fb4',['https://stream.vanillaradio.com:8003/live']],
+['laika','Laika Live','#ff8a7a',['https://netradio.live24.gr/laikalive-web']],['digi24','Digi24 FM','#a98bff',['https://edge76.rcs-rds.ro/digifm/digi24fm.mp3']]];
+var rk=null,ra1=null,ri=0,rt,rn=0,rp=-1,rv=0;
+function rStop(){clearTimeout(rt);rk=null;rTaie();}
+function rTaie(){var a=ra1;ra1=null;if(a){a.onerror=a.onended=null;a.pause();a.removeAttribute('src');a.load();}}
+/* daca transmisia cade sau sta pe loc, se reia singura; dupa 10 incercari fara sunet renunta */
+function rIa(){clearTimeout(rt);rTaie();if(!rk)return;if(rn++>=10){rStop();des();return;}
+  var l=RD.filter(function(o){return o[0]===rk;})[0][3],a=new Audio();ra1=a;a.volume=vol/10;rp=-1;rv=Date.now();
+  function cade(){if(ra1!==a)return;ri++;clearTimeout(rt);rt=setTimeout(rIa,Math.min(30,rn*3)*1000);}
+  a.onerror=a.onended=cade;a.src=l[ri%l.length];var q=a.play();if(q&&q['catch'])q['catch'](function(){});}
+setInterval(function(){if(!ra1)return;if(ra1.currentTime!==rp){if(rp>0)rn=0;rp=ra1.currentTime;rv=Date.now();}else if(Date.now()-rv>25000){ri++;rIa();}},5000);
 var on={},bt={},vol=6,TM=[0,30,60,120],ti=0,tt;try{vol=+(localStorage.getItem('volum')||6);}catch(e){}
-function canta(){return Object.keys(on).length>0;}
+function canta(){return !!rk||Object.keys(on).length>0;}
 function stinge(k){var a=on[k];delete on[k];clearTimeout(a._t);a.pause();a.removeAttribute('src');a.load();}
 function porneste(k){var a=new Audio((k==='pescarusi'?'sounds/':'../afisaj-tableta/sounds/')+k+'.mp3');on[k]=a;a.volume=vol/10;function jos(){if(on[k]===a){delete on[k];des();}}
   if(k==='wolf')a.onended=function(){a._t=setTimeout(function(){if(on.wolf===a){a.currentTime=0;a.play();}},(120+Math.random()*60)*1000);};else a.loop=true;
   a.onerror=jos;var q=a.play();if(q&&q['catch'])q['catch'](jos);}
-function des(){SN.forEach(function(o){var e=on[o[0]];bt[o[0]].className=e?'on':'';bt[o[0]].firstChild.style.background=e?o[2]:'';bt[o[0]].style.color=e?o[2]:'';});$('st').textContent=TM[ti]?'Stop după '+TM[ti]+' min':'Fără oprire';}
-function gata(){Object.keys(on).forEach(stinge);ti=0;clearTimeout(tt);des();}
+function des(){SN.forEach(function(o){var e=on[o[0]];bt[o[0]].className=e?'on':'';bt[o[0]].firstChild.style.background=e?o[2]:'';bt[o[0]].style.color=e?o[2]:'';});RD.forEach(function(o){var b=bt['r'+o[0]],e=rk===o[0];b.firstChild.style.boxShadow=e?'0 0 0 4px '+o[2]+',0 0 18px 4px '+o[2]:'';b.style.color=e?o[2]:'';});$('st').textContent=TM[ti]?'Stop după '+TM[ti]+' min':'Fără oprire';}
+function gata(){Object.keys(on).forEach(stinge);rStop();ti=0;clearTimeout(tt);des();}
 function opr(){clearTimeout(tt);if(TM[ti])tt=setTimeout(gata,TM[ti]*60000);}
-function volum(d){vol=Math.max(1,Math.min(10,vol+d));for(var k in on)on[k].volume=vol/10;try{localStorage.setItem('volum',vol);}catch(e){}}
+function volum(d){vol=Math.max(1,Math.min(10,vol+d));for(var k in on)on[k].volume=vol/10;if(ra1)ra1.volume=vol/10;try{localStorage.setItem('volum',vol);}catch(e){}}
 SN.forEach(function(o){var b=bt[o[0]]=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+o[3]+'</svg>'+o[1];b.onclick=function(){if(on[o[0]])stinge(o[0]);else{porneste(o[0]);opr();}des();};$('sun').appendChild(b);});
+RD.forEach(function(o){var b=bt['r'+o[0]]=document.createElement('button');b.innerHTML='<img src="radio/'+o[0]+'.png">'+o[1];b.onclick=function(){if(rk===o[0])rStop();else{rk=o[0];ri=rn=0;rIa();opr();}des();};$('rad').appendChild(b);});
 $('sm').onclick=function(){volum(-1);};$('sp').onclick=function(){volum(1);};$('sx').onclick=gata;$('st').onclick=function(){ti=(ti+1)%4;opr();des();};
 $('pu').onclick=pune;
 $('ps').onclick=function(){if(!rand.length)return;if(this.textContent==='Scoate poza'){this.textContent='Sigur o scot?';return;}this.textContent='Scoate poza';mag('readwrite')['delete'](rand[poz]).onsuccess=citeste;};
