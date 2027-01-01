@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011958';
+var BUILD = '202701012004';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -241,9 +241,9 @@ var SN=[['light-rain','Ploaie','#7cc8ff','<path d="M7 13a4 4 0 0 1 .4-8 5.5 5.5 
 ['birds','Păsări','#ffc0d0','<path d="M3 20l6-5M16 7h.1M21 8l-3-1a4 4 0 0 0-8 0c0 3-2 6-7 8 3 3 9 4 12 1 2-2 3-5 3-7z"/>'],
 ['pescarusi','Pescăruși','#a8ecff','<path d="M2 11c3-4 7-4 10 1 3-5 7-5 10-1M6 19c1.5-2 3.5-2 5 .5 1.5-2.5 3.5-2.5 5-.5M15 5c1-1.3 2.3-1.3 3 .3.8-1.6 2-1.6 3-.3"/>'],
 ['wolf','Lup','#dfe6ff','<path d="M4 3l4 4h8l4-4v10l-5 3-3 5-3-5-5-3zM9 11.5h.1M15 11.5h.1"/>']];
-/* Radiouri: transmisiile posturilor; canta cate unul, singur sau peste sunete */
+/* Radiouri: transmisiile posturilor, numai https (pe http Firefox 68 scoate aplicatia in browser); canta cate unul, singur sau peste sunete */
 var RD=[['magic','Magic FM','#ffe28a',['https://live.magicfm.ro/magicfm.aacp']],
-['zu','Radio ZU','#3fe0b0',['http://zuicast.digitalag.ro:9420/zu','https://live14digi.antenaplay.ro/radiozu/radiozu-48000.m3u8']],['vanilla','Vanilla','#ff5fb4',['https://stream.vanillaradio.com:8003/live']],
+['zu','Radio ZU','#3fe0b0',['https://live14digi.antenaplay.ro/radiozu/radiozu-48000.m3u8','https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8']],['vanilla','Vanilla','#ff5fb4',['https://stream.vanillaradio.com:8003/live']],
 ['laika','Laika Live','#ff8a7a',['https://netradio.live24.gr/laikalive-web']],['digi24','Digi24 FM','#a98bff',['https://edge76.rcs-rds.ro/digifm/digi24fm.mp3']]];
 var rk=null,ra1=null,ri=0,rt,rn=0,rp=-1,rv=0;
 function rStop(){clearTimeout(rt);rk=null;rTaie();}
