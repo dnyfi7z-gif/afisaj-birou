@@ -61,6 +61,24 @@ li.ok .c{background:var(--ink)}
 li.ok .t{color:var(--soft);text-decoration:line-through}
 li .x{width:50px;height:50px;font-size:26px;color:var(--soft)}
 #gol{color:var(--soft);padding:14px 0}
+#poze{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--band);color:var(--bandink);z-index:5}
+html.cupoze #poze{display:block}
+#rama{position:absolute;top:0;left:0;right:0;bottom:208px;overflow:hidden;background:#0d1815}
+.foto{position:absolute;top:0;left:0;right:0;bottom:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s}
+.foto.on{opacity:1}
+#uneltele{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--band)}
+#uneltele.on{display:flex}
+#uneltele button{flex:1;height:64px;font-weight:500}
+#jos{position:absolute;left:0;right:0;bottom:0;height:208px;padding:0 32px;display:flex;align-items:center}
+#jos .soft{color:var(--bandsoft)}
+#o3{font-size:132px;margin:0 26px 0 -6px}
+#d3{font-size:28px;font-weight:600;white-space:nowrap}
+#v3{font-size:24px;margin-top:6px}
+#jd{margin-left:auto;padding-left:20px}
+#o4{font-size:60px;margin-left:-3px}
+#inpanou{margin-left:34px;height:96px;width:136px;border:2px solid var(--bandsoft);border-radius:10px;font-weight:500;line-height:1.25}
+#cu{display:flex;align-items:center}#cu h2{flex:1}#cu button{height:48px;padding-left:16px;font-weight:600}
+#fis{position:absolute;left:-999px;width:1px;height:1px}
 </style>
 </head>
 <body>
@@ -83,13 +101,22 @@ li .x{width:50px;height:50px;font-size:26px;color:var(--soft)}
   <table><thead><tr><th>Lu</th><th>Ma</th><th>Mi</th><th>Jo</th><th>Vi</th><th>Sâ</th><th>Du</th></tr></thead><tbody id="cal"></tbody></table>
  </section>
  <section id="lista">
-  <h2>De făcut</h2>
+  <div id="cu"><h2>De făcut</h2><button id="inpoze">Pune poze</button></div>
   <form id="f"><input id="nou" maxlength="120" autocomplete="off" placeholder="Scrie ceva de făcut"><button>Adaugă</button></form>
   <ul id="ul"></ul>
  </section>
 </div>
+<div id="poze">
+ <div id="rama"><div class="foto"></div><div class="foto"></div>
+  <div id="uneltele"><button id="pin">Înapoi</button><button id="pur">Următoarea</button><button id="pad">Adaugă poze</button><button id="psc">Scoate poza</button></div></div>
+ <div id="jos"><div class="ora" id="o3"></div>
+  <div><div id="d3"></div><div id="v3" class="soft"></div></div>
+  <div id="jd"><div>Dallas</div><div class="ora" id="o4"></div><div id="v4" class="soft"></div></div>
+  <button id="inpanou">Calendar și listă</button></div>
+</div>
+<input type="file" id="fis" multiple>
 <script>
-var BUILD = '202701011649';
+var BUILD = '202701011718';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -109,11 +136,11 @@ function mare(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 var vechi='',ziua='',dep=0;
 function tic(){
   var ms=Date.now(),b=buc(ms),d=dal(ms),k=ceas(b);
-  if(k!==vechi){vechi=k;$('o1').innerHTML=k;$('o2').innerHTML=ceas(d);
+  if(k!==vechi){vechi=k;$('o1').innerHTML=k;$('o2').innerHTML=$('o4').innerHTML=ceas(d);$('o3').innerHTML=k;$('d3').textContent=mare(data(b));
     $('d1').textContent=mare(data(b))+' '+b.getUTCFullYear();$('d2').textContent=mare(data(d));
     var z=d.getUTCDay(),h=d.getUTCHours();
     $('p2').textContent=(z===0||z===6)?'Weekend':h<9?'Programul începe la 9:00':h<17?'În program până la 17:00':'Program încheiat';
-    var hb=b.getUTCHours();document.documentElement.className=(hb>=19||hb<7)?'noapte':'';
+    var hb=b.getUTCHours();document.documentElement.classList[(hb>=19||hb<7)?'add':'remove']('noapte');
     if(ziua!==data(b)){ziua=data(b);dep=0;cal();}}
   setTimeout(tic,1000-Date.now()%1000+5);
 }
@@ -145,13 +172,58 @@ function vreme(){var x=new XMLHttpRequest();
   x.onload=function(){try{var r=JSON.parse(x.responseText),a=r[0],d=r[1],h='',i,z;
     $('t1').textContent=gr(a.current.temperature_2m);$('c1').textContent=cer(a.current.weather_code);
     $('t2').innerHTML=gr(d.current.temperature_2m)+'<span>'+cer(d.current.weather_code)+'</span>';
+    $('v3').textContent=gr(a.current.temperature_2m)+'  '+cer(a.current.weather_code);$('v4').textContent=gr(d.current.temperature_2m)+'  '+cer(d.current.weather_code);
     for(i=1;i<4;i++){z=new Date(a.daily.time[i]+'T00:00:00Z').getUTCDay();
       h+='<div>'+ZS[z]+'<strong>'+gr(a.daily.temperature_2m_max[i])+'</strong>'+gr(a.daily.temperature_2m_min[i])+'</div>';}
     $('zile').innerHTML=h;ultima=Date.now();}catch(e){rau();}};
   x.onerror=x.ontimeout=rau;x.send();}
-function rau(){if(Date.now()-ultima>3*H){$('t1').textContent='';$('t2').textContent='';$('zile').innerHTML='';$('c1').textContent='Vremea nu e disponibilă. Verifică Wi-Fi-ul.';}setTimeout(vreme,60000);}
+function rau(){if(Date.now()-ultima>3*H){$('t1').textContent='';$('t2').textContent='';$('zile').innerHTML=$('v3').textContent=$('v4').textContent='';$('c1').textContent='Vremea nu e disponibilă. Verifică Wi-Fi-ul.';}setTimeout(vreme,60000);}
 function nou(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
   x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!$('nou').value)location.reload(true);};x.send();}
+/* Pozele stau doar în memoria tabletei (IndexedDB), nu pe internet */
+var MINUT=60000,db=null,chei=[],rand=[],poz=-1,strat=0,urls=[null,null],uTimp,pTimp,atins=Date.now();
+var F=document.querySelectorAll('.foto'),R=document.documentElement;
+function mag(m){return db.transaction('poze',m).objectStore('poze');}
+function amesteca(a){var i,j,t;a=a.slice();for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function citeste(gata){var k=[];mag('readonly').openCursor().onsuccess=function(e){var c=e.target.result;
+  if(c){k.push(c.key);c['continue']();return;}chei=k;rand=amesteca(k);poz=-1;$('inpoze').textContent=k.length?'Vezi pozele':'Pune poze';if(gata)gata();};}
+function pune(pas){clearTimeout(pTimp);if(!rand.length){mod(false);return;}
+  poz+=pas;if(poz>=rand.length){var u=rand[rand.length-1];rand=amesteca(chei);if(rand.length>1&&rand[0]===u)rand.push(rand.shift());poz=0;}if(poz<0)poz=rand.length-1;
+  mag('readonly').get(rand[poz]).onsuccess=function(e){if(!e.target.result)return;
+    var n=1-strat,url=URL.createObjectURL(new Blob([e.target.result],{type:'image/jpeg'})),im=new Image();
+    im.onload=function(){F[n].style.backgroundImage='url('+url+')';F[n].className='foto on';F[strat].className='foto';
+      if(urls[n])URL.revokeObjectURL(urls[n]);urls[n]=url;strat=n;};
+    im.src=url;};
+  pTimp=setTimeout(function(){pune(1);},MINUT);}
+function mod(da){da=da&&chei.length>0;R.classList[da?'add':'remove']('cupoze');clearTimeout(pTimp);if(da)pune(1);}
+function scrieP(buf,gata){var t=db.transaction('poze','readwrite');t.objectStore('poze').add(buf);t.oncomplete=function(){gata();};t.onerror=t.onabort=function(){gata(true);};}
+function b64(s){var b=atob(s),n=b.length,a=new Uint8Array(n);while(n--)a[n]=b.charCodeAt(n);return a.buffer;}
+function micsoreaza(f,gata){var u=URL.createObjectURL(f),im=new Image();
+  im.onerror=function(){URL.revokeObjectURL(u);gata(null);};
+  im.onload=function(){var k=Math.min(1,Math.max(1280/im.width,592/im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){var r=new FileReader();r.onload=function(){gata(r.result);};r.readAsArrayBuffer(b);},'image/jpeg',.88);};
+  im.src=u;}
+function importa(fs){var coada=[].slice.call(fs),rele=0;$('inpoze').textContent='Se adaugă';
+  function una(){if(!coada.length){citeste(function(){if(rele)$('inpoze').textContent=rele+' neadăugate';mod(true);});return;}
+    var f=coada.shift();function dupa(er){if(er)rele++;una();}
+    if(/\.json$/.test(f.name)){var r=new FileReader();r.onload=function(){var l;try{l=JSON.parse(r.result);}catch(e){dupa(true);return;}
+        (function p1(er){if(er)rele++;if(!l.length){una();return;}scrieP(b64(l.shift()),p1);})();};r.readAsText(f);}
+    else micsoreaza(f,function(b){if(b)scrieP(b,dupa);else dupa(true);});}
+  una();}
+function unelte(da){clearTimeout(uTimp);$('uneltele').className=da?'on':'';$('psc').textContent='Scoate poza';if(da)uTimp=setTimeout(function(){unelte(false);},8000);}
+F[0].onclick=F[1].onclick=function(){unelte($('uneltele').className!=='on');};
+$('pin').onclick=function(){unelte(true);pune(-1);};$('pur').onclick=function(){unelte(true);pune(1);};
+$('pad').onclick=function(){$('fis').click();};
+$('psc').onclick=function(){if(this.textContent==='Scoate poza'){unelte(true);this.textContent='Sigur o scot?';return;}
+  var k=rand[poz];unelte(false);mag('readwrite')['delete'](k).onsuccess=function(){citeste(function(){mod(true);});};};
+$('fis').onchange=function(){if(this.files.length)importa(this.files);this.value='';};
+$('inpoze').onclick=function(){if(!db)return;if(chei.length)mod(true);else $('fis').click();};
+$('inpanou').onclick=function(){unelte(false);mod(false);};
+document.addEventListener('click',function(){atins=Date.now();},true);document.addEventListener('input',function(){atins=Date.now();},true);
+setInterval(function(){if(Date.now()-atins>2*MINUT&&!R.classList.contains('cupoze')&&chei.length&&!$('nou').value)mod(true);},5000);
+var od=indexedDB.open('panou',1);od.onupgradeneeded=function(){od.result.createObjectStore('poze',{autoIncrement:true});};
+od.onsuccess=function(){db=od.result;citeste(function(){mod(true);});};od.onerror=function(){$('inpoze').style.display='none';};
 tic();arata();vreme();setInterval(vreme,15*60000);setInterval(nou,10*60000);
 </script>
 </body>
