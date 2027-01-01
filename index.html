@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;outline:0}
 <input type="file" id="fis" multiple>
 <!-- Foto Luna: Gregory H. Revera, CC BY-SA 3.0. Meteo si aer: Open-Meteo, CAMS -->
 <script>
-var BUILD = '202701011931';
+var BUILD = '202701011941';
 function $(i){return document.getElementById(i);}
 var ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'],ZS=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'];
 var LU=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
@@ -168,7 +168,7 @@ function compune(f,gata){var u=URL.createObjectURL(f),im=new Image();im.onerror=
     c.width=W;c.height=H;x=c.getContext('2d');m.width=32;m.height=20;if(r<1.3)m.getContext('2d').drawImage(im,(32-w*k/40)/2,(20-h*k/40)/2,w*k/40,h*k/40);
     x.imageSmoothingEnabled=true;x.drawImage(m,0,0,W,H);
     if(r<1.3)k=Math.min(W/w,H/h);x.drawImage(im,(W-w*k)/2,(H-h*k)/2,w*k,h*k);URL.revokeObjectURL(u);
-    c.toBlob(function(b){var q=new FileReader();q.onload=function(){gata(q.result);};q.readAsArrayBuffer(b);},'image/jpeg',.88);};im.src=u;}
+    c.toBlob(function(b){if(!b)return gata(null);var q=new FileReader();q.onload=function(){gata(q.result);};q.readAsArrayBuffer(b);},'image/jpeg',.88);};im.src=u;}
 /* Data si locul scrise de camera in poza (EXIF). Pozele de pe WhatsApp nu le au, deci raman fara text. */
 function exif(buf){try{var v=new DataView(buf),p=2,n=v.byteLength,l,o={};if(v.getUint16(0)!==0xFFD8)return null;
   while(p+10<n&&!(v.getUint16(p)===0xFFE1&&v.getUint32(p+4)===0x45786966)){if(v.getUint8(p)!==0xFF||v.getUint16(p)===0xFFDA)return null;p+=2+v.getUint16(p+2);}if(p+10>=n)return null;
@@ -180,14 +180,19 @@ function exif(buf){try{var v=new DataView(buf),p=2,n=v.byteLength,l,o={};if(v.ge
   if(z[0x8825]){g=ifd(b+u4(z[0x8825]+8));if(g[2]&&g[4]){o.la=grd(g[2])*(txt(g[1])==='S'?-1:1);o.lo=grd(g[4])*(txt(g[3])==='W'?-1:1);if(!o.la&&!o.lo)delete o.la;}}
   return o;}catch(q){return null;}}
 /* Localitatea se cauta in lista de pe site, chiar pe tableta; coordonatele nu pleaca nicaieri */
-function undeva(la,lo,gata){var x=new XMLHttpRequest();x.open('GET','locuri.txt');x.timeout=60000;x.onerror=x.ontimeout=function(){gata(null);};
-  x.onload=function(){if(x.status!==200)return gata(null);var m=99,r='',t='',c=Math.cos(la*Math.PI/180),l=x.responseText.split('\n'),i,q,d;
+var locT=null,locS;
+function undeva(la,lo,gata){function tine(){clearTimeout(locS);locS=setTimeout(function(){locT=null;},120000);}
+  if(locT){tine();return gata(caut(locT,la,lo));}
+  var x=new XMLHttpRequest();x.open('GET','locuri.txt');x.timeout=60000;x.onerror=x.ontimeout=function(){gata(null);};
+  x.onload=function(){if(x.status!==200)return gata(null);locT=x.responseText;tine();gata(caut(locT,la,lo));};x.send();}
+function caut(txt,la,lo){var m=99,r='',t='',c=Math.cos(la*Math.PI/180),l=txt.split('\n'),i,q,d;
     for(i=0;i<l.length;i++){if(l[i].charAt(0)==='#'){t=l[i].slice(1);continue;}q=l[i].split(';');if(q.length<4||Math.abs(q[0]/1000-la)>.4)continue;
       d=Math.sqrt(Math.pow(q[0]/1000-la,2)+Math.pow((q[1]/1000-lo)*c,2))*111.2;if(d<40&&d-q[2]/10<m){m=d-q[2]/10;r=q[3]+(t?', '+t:'');}}
-    gata(r);};x.send();}
+    return r;}
 function eticheta(buf,gata){var o=exif(buf),p=o&&/^(\d{4}):(\d\d):(\d\d)/.exec(o.d||''),t=p&&+p[2]?+p[3]+' '+['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'][p[2]-1]+' '+p[1]:'';
   if(!o||o.la===undefined)return gata(t);undeva(o.la,o.lo,function(r){if(r===null)return gata(null);gata(r&&t?r+', '+t:r||t);});}
-function importa(fs){var coada=[].slice.call(fs);function una(){if(!coada.length){citeste();return;}var f=coada.shift();
+var impT=0;
+function importa(fs){var coada=[].slice.call(fs);function una(){impT=Date.now();if(!coada.length){impT=0;citeste();return;}var f=coada.shift();
     if(/\.json$/.test(f.name)){var r=new FileReader();r.onload=function(){var j;try{j=JSON.parse(r.result);}catch(e){una();return;}
       /* texte pentru pozele puse deja, recunoscute dupa marime */
       if(j.texte){var w=db.transaction('poze','readwrite');w.objectStore('poze').openCursor().onsuccess=function(e){var c=e.target.result,b;if(!c)return;b=c.value.b||c.value;if(j.texte[b.byteLength])c.update({b:b,t:j.texte[b.byteLength]});c['continue']();};w.oncomplete=una;return;}
@@ -197,17 +202,17 @@ function importa(fs){var coada=[].slice.call(fs);function una(){if(!coada.length
 $('fis').onchange=function(){if(this.files.length)importa(this.files);this.value='';};
 $('gol').onclick=$('pa').onclick=function(){if(db)$('fis').click();};
 /* Folderul "Tableta" de pe telefon: Syncthing il copiaza pe tableta, iar programul "Poze telefon" il da paginii, doar local */
-var TEL='http://127.0.0.1:8765',telOcupat=false;
-function telefon(){if(!db||telOcupat)return;telOcupat=true;var H={};try{H=JSON.parse(localStorage.getItem('telefon'))||{};}catch(e){}
+var TEL='http://127.0.0.1:8765',telOcupat=0;
+function telefon(){if(!db||telOcupat&&Date.now()-telOcupat<600000)return;telOcupat=Date.now();var H={};try{H=JSON.parse(localStorage.getItem('telefon'))||{};}catch(e){}
   function tine(){try{localStorage.setItem('telefon',JSON.stringify(H));}catch(e){}}
-  function gataT(){telOcupat=false;}
+  function gataT(){telOcupat=0;}
   var x=new XMLHttpRequest();x.open('GET',TEL+'/lista');x.timeout=15000;x.onerror=x.ontimeout=gataT;
   x.onload=function(){var l,e={};if(x.status!==200)return gataT();try{l=JSON.parse(x.responseText);}catch(q){return gataT();}
     l=l.map(function(f){return {n:f.n,k:f.n+'|'+f.s+'|'+f.m};});l.forEach(function(f){e[f.k]=1;});
     /* ce a disparut din folder dispare si de aici */
     Object.keys(H).forEach(function(k){if(!e[k]){if(H[k])sterge(H[k]);delete H[k];}});tine();
     l=l.filter(function(f){return !H.hasOwnProperty(f.k);});
-    (function una(){if(!l.length)return gataT();var f=l.shift(),y=new XMLHttpRequest();y.open('GET',TEL+'/poza?n='+encodeURIComponent(f.n));y.responseType='blob';y.timeout=60000;y.onerror=y.ontimeout=una;
+    (function una(){if(!l.length)return gataT();telOcupat=Date.now();var f=l.shift(),y=new XMLHttpRequest();y.open('GET',TEL+'/poza?n='+encodeURIComponent(f.n));y.responseType='blob';y.timeout=60000;y.onerror=y.ontimeout=una;
       y.onload=function(){if(y.status!==200)return una();compune(y.response,function(b){if(!b)return una();cap(f.n,function(te){if(te===null)return una();
         var t=db.transaction('poze','readwrite'),q=t.objectStore('poze').add(te?{b:b,t:te}:b);t.oncomplete=function(){H[f.k]=q.result;tine();chei.push(q.result);$('gol').style.display='none';
           rand.splice(poz+1,0,q.result);if(chei.length===1)pune();una();};t.onabort=una;});});};y.send();})();};
@@ -248,7 +253,7 @@ $('ps').onclick=function(){if(!rand.length)return;if(this.textContent==='Scoate 
 function comenzi(da){clearTimeout(uTimp);$('cmd').className=da?'on':'';if(da)uTimp=setTimeout(comenzi,10000);else $('ps').textContent='Scoate poza';}
 F[0].onclick=F[1].onclick=function(){comenzi(!$('cmd').className);};$('cmd').addEventListener('click',function(){comenzi(true);});
 function versiune(){if(BUILD.charAt(0)==='_')return;var x=new XMLHttpRequest();x.open('GET','index.html?u='+Date.now());
-  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!canta()){var u=0;try{u=+sessionStorage.getItem('reinc')||0;}catch(e){}
+  x.onload=function(){var m=/BUILD = '(\d{12})'/.exec(x.responseText);if(x.status===200&&m&&m[1]!==BUILD&&!canta()&&!(impT&&Date.now()-impT<600000)){var u=0;try{u=+sessionStorage.getItem('reinc')||0;}catch(e){}
     /* cel mult o reincarcare pe minut, ca sa nu intre in bucla */
     if(Date.now()-u>60000){try{sessionStorage.setItem('reinc',Date.now());}catch(e){}location.reload(true);}}};x.send();}
 var od=indexedDB.open('panou',1);od.onupgradeneeded=function(){od.result.createObjectStore('poze',{autoIncrement:true});};od.onsuccess=function(){db=od.result;citeste();setTimeout(telefon,6000);setInterval(telefon,60000);};
@@ -295,12 +300,12 @@ function dPolen(t){var c=X.kl,n=V.al,i,a,k,y;c.clearRect(0,0,112,112);a=.1*Math.
 function dLuna(t){var c=X.lc,s=.5+.5*Math.sin(t*1.1);c.clearRect(0,0,200,200);disc(c,100,100,90+7*s,'rgba(215,226,255,'+(.10+.10*s)+')');c.drawImage(lb,16,16);
   for(var i=0;i<6;i++)disc(c,[14,186,178,20,100,192][i],[30,24,172,168,6,96][i],3,'rgba(255,255,255,'+Math.max(0,Math.sin(t*1.4+i*1.7))+')');}
 var t00=Date.now(),urm=Date.now(),inUrma=0,pasA=80;
-var DP=document.querySelector('#ora s'),dpv='';
+var DP=document.querySelector('#ora s'),dpv='',cadru=0;
 function deseneaza(){var n=Date.now(),t=(n-t00)/1000,x,o;
   if(MP&&MP.d){x=Math.round((MP.a+MP.s*MP.d*Math.min(.26,(n-MP.t)/240000))*100)/100;if(x!==MP.x){MP.x=x;MP.e.transform='translate3d('+(-x)+'px,0,0) rotate(.01deg)';}}
   o=(.78+.22*Math.cos(t*3.1416)).toFixed(1);if(o!==dpv){dpv=o;DP.style.opacity=o;}
 inUrma=inUrma*.95+(n-urm)*.05;if(inUrma>70&&pasA===80)pasA=200;
-  dSoare(t);dVreme(t);dUv(t);dPres(t);dAer(t);dPolen(t);dLuna(t);urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
+  dVreme(t);dAer(t);if(pasA>80||++cadru%2){dSoare(t);dUv(t);}else{dPres(t);dPolen(t);dLuna(t);}if(pasA>80){dPres(t);dPolen(t);dLuna(t);}urm=Date.now()+pasA;setTimeout(deseneaza,pasA);}
 deseneaza();
 des();tic();vreme();aer();setInterval(luna,30*60000);setInterval(versiune,2*60000);setTimeout(versiune,4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)versiune();});
